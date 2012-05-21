@@ -13,6 +13,7 @@ import java.util.Vector;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.UIManager;
@@ -21,6 +22,8 @@ import javax.swing.UnsupportedLookAndFeelException;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.InvalidStateException;
 import org.openmarkov.core.exception.ProbNodeNotFoundException;
+import org.openmarkov.core.gui.dialog.io.FileChooser;
+import org.openmarkov.core.gui.dialog.io.FileFilterXLS;
 import org.openmarkov.core.gui.loader.element.OpenMarkovLogoIcon;
 import org.openmarkov.core.gui.localize.StringResource;
 import org.openmarkov.core.gui.localize.StringResourceLoader;
@@ -46,19 +49,14 @@ import org.openmarkov.utilityCalculator.UtilityCalculator.TuningUtility;
 public class UtilityCalculatorGUI extends javax.swing.JDialog {
 
 	private ProbNet net;
-	private String fileName = null;
-	/**
-	 * Directory where the dialog box searches the files.
-	 */
-	private String directoryPath = System.getProperty("user.home");
 	/**
 	 * Messages string resource.
 	 */
 	private StringResource stringResource;
 	private StringResource utilityStringResource;
-	private JFrame parent;
 	private Vector<String> otherVariables = null;
 	private Vector<String> tunableVariables = null;
+	private JFileChooser reportFileChooser = null;
 
 	/**
 	 * Constructor for UtilityCalculatorGUI.
@@ -67,7 +65,6 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog {
 	 */
 	public UtilityCalculatorGUI(JFrame parent) {
 		super(parent, true);
-		this.parent = parent;
 		stringResource = StringResourceLoader.getUniqueInstance()
 				.getBundleMessages();
 		utilityStringResource = StringResourceLoader.getUniqueInstance()
@@ -92,38 +89,48 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog {
 		}
 		setDefaultCloseOperation(HIDE_ON_CLOSE);
 		setLocationRelativeTo(null);
-		net = MainPanel.getUniqueInstance().getMainPanelListenerAssistant()
-				.getCurrentNetworkPanel().getProbNet();
-		otherVariables = new Vector<String>();
-		tunableVariables = new Vector<String>();
-		for(ProbNode probNode: net.getProbNodes())
+		if(MainPanel.getUniqueInstance().getMainPanelListenerAssistant()
+				.getCurrentNetworkPanel()!= null)
 		{
-			if(probNode.getNodeType() != NodeType.UTILITY)
+			net = MainPanel.getUniqueInstance().getMainPanelListenerAssistant()
+					.getCurrentNetworkPanel().getProbNet();
+			otherVariables = new Vector<String>();
+			tunableVariables = new Vector<String>();
+			for(ProbNode probNode: net.getProbNodes())
 			{
-				if (probNode.additionalProperties.get("tunable") != null){
-					tunableVariables.add(probNode.getName());
-				}else
+				if(probNode.getNodeType() != NodeType.UTILITY)
 				{
-					otherVariables.add(probNode.getName());
+					if (probNode.additionalProperties.get("tunable") != null){
+						tunableVariables.add(probNode.getName());
+					}else
+					{
+						otherVariables.add(probNode.getName());
+					}
 				}
 			}
-		}
-		Collections.sort(otherVariables);
-		Collections.sort(tunableVariables);
-		otherVariableList.setListData(otherVariables);
-		tunableVariableList.setListData(tunableVariables);
-		runButton.setEnabled(!tunableVariables.isEmpty());
-		
-		utilityVariableComboBox.removeAllItems();
-		for(ProbNode probNode: net.getProbNodes())
-		{
-			if(probNode.getNodeType() == NodeType.UTILITY)
+			Collections.sort(otherVariables);
+			Collections.sort(tunableVariables);
+			otherVariableList.setListData(otherVariables);
+			tunableVariableList.setListData(tunableVariables);
+			runButton.setEnabled(!tunableVariables.isEmpty());
+			
+			utilityVariableComboBox.removeAllItems();
+			for(ProbNode probNode: net.getProbNodes())
 			{
-				utilityVariableComboBox.addItem(probNode.getName());
-			}
-		}	
-		
-		setVisible(true);
+				if(probNode.getNodeType() == NodeType.UTILITY)
+				{
+					utilityVariableComboBox.addItem(probNode.getName());
+				}
+			}	
+			
+			setVisible(true);
+		}else
+		{
+			JOptionPane.showMessageDialog (null,
+                    "Open a net first.",
+                    "Warning",
+                    JOptionPane.WARNING_MESSAGE);			
+		}//TODO fail if the open net has no utility nodes
 	}
 
 	/**
@@ -352,40 +359,58 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog {
 				// Can not happen
 			}
 		}
+
+		reportFileChooser = new JFileChooser();
+		reportFileChooser.setAcceptAllFileFilterUsed(false);
+		reportFileChooser.setFileFilter(new FileFilterXLS());
+
+		if(reportFileChooser.showSaveDialog(this) == JFileChooser.APPROVE_OPTION)
+		{
+			String reportFilename = reportFileChooser.getSelectedFile().getAbsolutePath();
+			if(!reportFilename.endsWith(".xls"))
+			{
+				reportFilename +=".xls";
+			}
 		
-		Variable utilityVariable = null;
-		try {
-			utilityVariable = net.getVariable(utilityVariableComboBox.getSelectedItem().toString());
-		} catch (ProbNodeNotFoundException e) {
-			// Can not happen
-		}		
-		UtilityCalculator utilityCalculator = new UtilityCalculator();
-		ArrayList<TuningUtility> tuningUtilities = null;
-		try {
-			tuningUtilities = utilityCalculator.getUtilities(net, utilityVariable, tunableVariableList, 1);
-		} catch (InvalidStateException e) {
-			e.printStackTrace();
-		} catch (IncompatibleEvidenceException e) {
-            JOptionPane.showMessageDialog (null,
-                    "Incompatible evidence introduced",
-                    "Error",
-                    JOptionPane.ERROR_MESSAGE);
-			e.printStackTrace();
+			Variable utilityVariable = null;
+			try {
+				utilityVariable = net.getVariable(utilityVariableComboBox.getSelectedItem().toString());
+			} catch (ProbNodeNotFoundException e) {
+				// Can not happen
+			}		
+			UtilityCalculator utilityCalculator = new UtilityCalculator();
+			ArrayList<TuningUtility> tuningUtilities = null;
+			try {
+				tuningUtilities = utilityCalculator.getUtilities(net, utilityVariable, tunableVariableList, 1);
+			} catch (InvalidStateException e) {
+				e.printStackTrace();
+			} catch (IncompatibleEvidenceException e) {
+	            JOptionPane.showMessageDialog (null,
+	                    "Incompatible evidence introduced",
+	                    "Error",
+	                    JOptionPane.ERROR_MESSAGE);
+				e.printStackTrace();
+			}
+			UtilityReport utilityReport = new UtilityReport();
+			
+			try {
+				utilityReport.save(reportFilename, tuningUtilities);
+			} catch (IOException e) {
+	            JOptionPane.showMessageDialog (null,
+	                    "Error while trying to generate report",
+	                    "Error",
+	                    JOptionPane.ERROR_MESSAGE);
+				 
+				e.printStackTrace();
+			}
+	        JOptionPane.showMessageDialog(
+	                null,
+	                "Report has been generated.",
+	                "Utility Calculator",
+	                JOptionPane.INFORMATION_MESSAGE);
+			
+			setVisible(false);
 		}
-		UtilityReport utilityReport = new UtilityReport();
-		
-		try {
-			utilityReport.save("utilityReport.xls", tuningUtilities);
-		} catch (IOException e) {
-            JOptionPane.showMessageDialog (null,
-                    "Error while trying to generate report",
-                    "Error",
-                    JOptionPane.ERROR_MESSAGE);
-			 
-			e.printStackTrace();
-		}
-		
-		setVisible(false);
 		
 	}// GEN-LAST:event_EvaluateButtonActionPerformed
 
