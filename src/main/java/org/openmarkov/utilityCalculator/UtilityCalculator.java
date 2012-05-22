@@ -8,6 +8,7 @@ package org.openmarkov.utilityCalculator;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.InvalidStateException;
@@ -15,8 +16,11 @@ import org.openmarkov.core.inference.InferenceAlgorithm;
 import org.openmarkov.core.inference.annotation.InferenceManager;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.Finding;
+import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
+import org.openmarkov.core.model.network.ProbNode;
 import org.openmarkov.core.model.network.Variable;
+import org.openmarkov.core.model.network.potential.TablePotential;
 
 public class UtilityCalculator {
 
@@ -53,11 +57,49 @@ public class UtilityCalculator {
 			}
 			return result;
 		}
+		@Override
+		public String toString() {
+			StringBuilder sb = new StringBuilder();
+			sb.append(variable.getName());
+			sb.append("(");
+			sb.append(state);
+			sb.append(")=");
+			sb.append(utility);
+			return sb.toString();
+		}
+		
+		
 	}
 	
-	ArrayList<TuningUtility> getUtilities(ProbNet probNet,
-			Variable utilityVariable, ArrayList<Variable> tunableVariables, int defaultStateIndex)
-			throws InvalidStateException, IncompatibleEvidenceException {
+	public class TuningUtilities
+	{
+		private HashMap<Variable, Double> utilities;
+		private String state;
+		private Variable variable;
+		
+		public HashMap<Variable, Double> getUtilities() {
+			return utilities;
+		}
+
+		public Variable getVariable() {
+			return variable;
+		}
+		
+		public String getState() {
+			return state;
+		}
+		public TuningUtilities(HashMap<Variable, Double> utilities, Variable variableToTest, String value) {
+			super();
+			this.variable = variableToTest;
+			this.utilities = utilities;
+			this.state = value;
+		}
+	}	
+	
+	ArrayList<TuningUtility> getUtility(ProbNet probNet,
+			Variable utilityVariable, ArrayList<Variable> tunableVariables,
+			int neutralStateIndex) {
+
 		InferenceManager inferenceManager = new InferenceManager();
 		InferenceAlgorithm inferenceAlgorithm = inferenceManager.getDefaultInferenceAlgorithm(probNet);
 		ArrayList<TuningUtility> utilities = new ArrayList<UtilityCalculator.TuningUtility>();
@@ -66,26 +108,36 @@ public class UtilityCalculator {
 		{
 			for(int i= 0; i < variableToTest.getNumStates(); ++i)
 			{
-				if(i != defaultStateIndex)
+				if(i != neutralStateIndex)
 				{
-					EvidenceCase evidence = new EvidenceCase();
-					for(Variable otherVariable : tunableVariables)
+					double utility = Double.NEGATIVE_INFINITY;
+					try
 					{
-						if(!variableToTest.equals(otherVariable))
+						EvidenceCase evidence = new EvidenceCase();
+						for(Variable otherVariable : tunableVariables)
 						{
-							evidence.addFinding(new Finding(otherVariable, defaultStateIndex));
-						}else
-						{
-							evidence.addFinding(new Finding(otherVariable, i));
+							try {
+								if(!variableToTest.equals(otherVariable))
+								{
+										evidence.addFinding(new Finding(otherVariable, neutralStateIndex));
+								}else
+								{
+										evidence.addFinding(new Finding(otherVariable, i));
+								}
+							} catch (InvalidStateException e) {
+								// TODO Auto-generated catch block
+								e.printStackTrace();
+							}					
 						}
-					}
-					inferenceAlgorithm.setEvidence(evidence);
-					double utility = 0.0;
-					try {
-						utility = inferenceAlgorithm.getProbsAndUtilities().get(utilityVariable).values[0];
-					} catch (Exception e) {
+						inferenceAlgorithm.setEvidence(evidence);
+						try {
+							utility = inferenceAlgorithm.getProbsAndUtilities().get(utilityVariable).values[0];
+						} catch (Exception e) {
+							e.printStackTrace();
+						} 
+					}catch (IncompatibleEvidenceException e) {
 						e.printStackTrace();
-					} 
+					}
 					utilities.add(new TuningUtility(utility, variableToTest, variableToTest.getStateName(i)));
 				}
 			}
@@ -93,9 +145,152 @@ public class UtilityCalculator {
 		Collections.sort(utilities);
 		return utilities;
 	}
+	
+	ArrayList<TuningUtilities> getUtilities(ProbNet probNet, ArrayList<Variable> tunableVariables,
+			int neutralStateIndex) {
+
+		InferenceManager inferenceManager = new InferenceManager();
+		InferenceAlgorithm inferenceAlgorithm = inferenceManager.getDefaultInferenceAlgorithm(probNet);
+		ArrayList<TuningUtilities> tuningUtilities = new ArrayList<UtilityCalculator.TuningUtilities>();
+		
+		for(Variable variableToTest : tunableVariables)
+		{
+			for(int i= 0; i < variableToTest.getNumStates(); ++i)
+			{
+				if(i != neutralStateIndex)
+				{
+					HashMap<Variable,TablePotential>  probsAndUtilities =  null;
+					try
+					{
+						EvidenceCase evidence = new EvidenceCase();
+						for(Variable otherVariable : tunableVariables)
+						{
+							try {
+								if(!variableToTest.equals(otherVariable))
+								{
+										evidence.addFinding(new Finding(otherVariable, neutralStateIndex));
+								}else
+								{
+										evidence.addFinding(new Finding(otherVariable, i));
+								}
+							} catch (InvalidStateException e) {
+								// TODO Auto-generated catch block
+								e.printStackTrace();
+							}
+						}
+						inferenceAlgorithm.setEvidence(evidence);
+						try {
+							probsAndUtilities = inferenceAlgorithm.getProbsAndUtilities();
+						} catch (Exception e) {
+							e.printStackTrace();
+						} 
+					}catch(IncompatibleEvidenceException e)
+					{
+						
+					}
+					HashMap<Variable,Double> utilities = new HashMap<Variable, Double>();
+					for(ProbNode probNode: probNet.getProbNodes())
+					{
+						if(probNode.getNodeType() == NodeType.UTILITY)
+						{
+							if(probsAndUtilities == null)
+							{
+								utilities.put(probNode.getVariable(), Double.NEGATIVE_INFINITY);
+							}else {
+								utilities.put(probNode.getVariable(), probsAndUtilities.get(probNode.getVariable()).values[0]);
+							}
+						}
+					}
+					tuningUtilities.add(new TuningUtilities(utilities, variableToTest, variableToTest.getStateName(i)));
+				}
+			}
+		}
+		return tuningUtilities;
+	}	
 	 
-	ArrayList<TuningUtility> getBestUtilitySequence(int stepNumber, ProbNet probNet, ArrayList<Variable> tunableVariables)
-	{
-		return null;
+	ArrayList<TuningUtility> getBestUtilitySequence(ProbNet probNet,
+			ArrayList<Variable> tunableVariables, Variable utilityVariable,
+			int neutralStateIndex)	{
+		InferenceManager inferenceManager = new InferenceManager();
+		InferenceAlgorithm inferenceAlgorithm = inferenceManager.getDefaultInferenceAlgorithm(probNet);
+		ArrayList<TuningUtility> bestInterventionSequence = new ArrayList<UtilityCalculator.TuningUtility>();
+		EvidenceCase groundEvidence = new EvidenceCase();
+		
+		// Calculate ground utility - 
+		for(Variable tunableVariable : tunableVariables)
+		{
+			try {
+				groundEvidence.addFinding(new Finding(tunableVariable, neutralStateIndex));
+			} catch (InvalidStateException e) {
+				// Not going to happen
+				e.printStackTrace();
+			} catch (IncompatibleEvidenceException e) {
+				// Can not happen
+				e.printStackTrace();
+			}			
+		}		
+		double groundUtility = 0.0;
+		inferenceAlgorithm.setEvidence(groundEvidence);
+		try {
+			groundUtility = inferenceAlgorithm.getProbsAndUtilities().get(utilityVariable).values[0];
+		} catch (Exception e) {
+			e.printStackTrace();
+		} 		
+		
+		double bestInterventionUtility = groundUtility;
+		do {
+			groundUtility = bestInterventionUtility;
+			Variable bestVariableToTune = null;
+			int bestStateIndex = -1;
+			for(Variable variableToTest : tunableVariables)
+			{
+				for(int i= 0; i < variableToTest.getNumStates(); ++i)
+				{
+					if(i != neutralStateIndex)
+					{
+						EvidenceCase evidence = new EvidenceCase(groundEvidence);
+						double utility = 0.0;
+						try {
+							try {
+								evidence.changeFinding(new Finding(variableToTest, i));
+							} catch (InvalidStateException e) {
+								// Not going to happen
+							}
+							inferenceAlgorithm.setEvidence(evidence);
+							try {
+								utility = inferenceAlgorithm.getProbsAndUtilities().get(utilityVariable).values[0];
+							} catch (Exception e) {
+								e.printStackTrace();
+							} 
+						} catch (IncompatibleEvidenceException e) {
+							utility = Double.NEGATIVE_INFINITY;
+						}
+						if(utility > bestInterventionUtility)
+						{
+							bestInterventionUtility = utility;
+							bestVariableToTune  = variableToTest;
+							bestStateIndex = i;
+						}
+					}
+				}
+			}
+			if(bestVariableToTune != null)
+			{
+				bestInterventionSequence.add(new TuningUtility(bestInterventionUtility,
+						bestVariableToTune, bestVariableToTune
+								.getStateName(bestStateIndex)));
+				try {
+					groundEvidence.changeFinding(new Finding(bestVariableToTune, bestStateIndex));
+				} catch (InvalidStateException e) {
+					// Not going to happen
+					e.printStackTrace();
+				} catch (IncompatibleEvidenceException e) {
+					// Not going to happen
+					e.printStackTrace();
+				}
+				tunableVariables.remove(bestVariableToTune);
+			}
+		}while(bestInterventionUtility > groundUtility);
+		return bestInterventionSequence;
 	}
 }
