@@ -208,7 +208,7 @@ public class UtilityCalculator {
 		return tuningUtilities;
 	}	
 	 
-	ArrayList<TuningUtility> getBestUtilitySequence(ProbNet probNet,
+	public ArrayList<TuningUtility> getBestUtilitySequence(ProbNet probNet,
 			ArrayList<Variable> tunableVariables, Variable utilityVariable,
 			int neutralStateIndex)	{
 		InferenceManager inferenceManager = new InferenceManager();
