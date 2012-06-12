@@ -129,7 +129,7 @@ public class UtilityCalculator {
 								e.printStackTrace();
 							}					
 						}
-						inferenceAlgorithm.setEvidence(evidence);
+						inferenceAlgorithm.setPostResolutionEvidence(evidence.getFindings());
 						try {
 							utility = inferenceAlgorithm.getProbsAndUtilities().get(utilityVariable).values[0];
 						} catch (Exception e) {
@@ -178,7 +178,7 @@ public class UtilityCalculator {
 								e.printStackTrace();
 							}
 						}
-						inferenceAlgorithm.setEvidence(evidence);
+						inferenceAlgorithm.setPostResolutionEvidence(evidence.getFindings());
 						try {
 							probsAndUtilities = inferenceAlgorithm.getProbsAndUtilities();
 						} catch (Exception e) {
@@ -230,7 +230,7 @@ public class UtilityCalculator {
 			}			
 		}		
 		double groundUtility = 0.0;
-		inferenceAlgorithm.setEvidence(groundEvidence);
+		inferenceAlgorithm.setPostResolutionEvidence(groundEvidence.getFindings());
 		try {
 			groundUtility = inferenceAlgorithm.getProbsAndUtilities().get(utilityVariable).values[0];
 		} catch (Exception e) {
@@ -256,7 +256,7 @@ public class UtilityCalculator {
 							} catch (InvalidStateException e) {
 								// Not going to happen
 							}
-							inferenceAlgorithm.setEvidence(evidence);
+							inferenceAlgorithm.setPostResolutionEvidence(evidence.getFindings());
 							try {
 								utility = inferenceAlgorithm.getProbsAndUtilities().get(utilityVariable).values[0];
 							} catch (Exception e) {
