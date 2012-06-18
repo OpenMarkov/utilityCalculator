@@ -12,6 +12,7 @@ import java.util.HashMap;
 
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.InvalidStateException;
+import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.inference.InferenceAlgorithm;
 import org.openmarkov.core.inference.annotation.InferenceManager;
 import org.openmarkov.core.model.network.EvidenceCase;
@@ -21,6 +22,7 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.ProbNode;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.TablePotential;
+import org.openmarkov.inference.likelihoodWeighting.LikelihoodWeighting;
 
 public class UtilityCalculator {
 
@@ -100,47 +102,53 @@ public class UtilityCalculator {
 			Variable utilityVariable, ArrayList<Variable> tunableVariables,
 			int neutralStateIndex) {
 
-		InferenceManager inferenceManager = new InferenceManager();
-		InferenceAlgorithm inferenceAlgorithm = inferenceManager.getDefaultInferenceAlgorithm(probNet);
+		LikelihoodWeighting inferenceAlgorithm = null;
 		ArrayList<TuningUtility> utilities = new ArrayList<UtilityCalculator.TuningUtility>();
+		try {
+			inferenceAlgorithm = new LikelihoodWeighting(probNet);
+			inferenceAlgorithm.setSampleSize(1000);
 		
-		for(Variable variableToTest : tunableVariables)
-		{
-			for(int i= 0; i < variableToTest.getNumStates(); ++i)
+			for(Variable variableToTest : tunableVariables)
 			{
-				if(i != neutralStateIndex)
+				for(int i= 0; i < variableToTest.getNumStates(); ++i)
 				{
-					double utility = Double.NEGATIVE_INFINITY;
-					try
+					if(i != neutralStateIndex)
 					{
-						EvidenceCase evidence = new EvidenceCase();
-						for(Variable otherVariable : tunableVariables)
+						double utility = Double.NEGATIVE_INFINITY;
+						try
 						{
+							EvidenceCase evidence = new EvidenceCase();
+							for(Variable otherVariable : tunableVariables)
+							{
+								try {
+									if(!variableToTest.equals(otherVariable))
+									{
+											evidence.addFinding(new Finding(otherVariable, neutralStateIndex));
+									}else
+									{
+											evidence.addFinding(new Finding(otherVariable, i));
+									}
+								} catch (InvalidStateException e) {
+									// TODO Auto-generated catch block
+									e.printStackTrace();
+								}					
+							}
+							inferenceAlgorithm.setPostResolutionEvidence(evidence.getFindings());
 							try {
-								if(!variableToTest.equals(otherVariable))
-								{
-										evidence.addFinding(new Finding(otherVariable, neutralStateIndex));
-								}else
-								{
-										evidence.addFinding(new Finding(otherVariable, i));
-								}
-							} catch (InvalidStateException e) {
-								// TODO Auto-generated catch block
+								utility = inferenceAlgorithm.getProbsAndUtilities().get(utilityVariable).values[0];
+							} catch (Exception e) {
 								e.printStackTrace();
-							}					
-						}
-						inferenceAlgorithm.setPostResolutionEvidence(evidence.getFindings());
-						try {
-							utility = inferenceAlgorithm.getProbsAndUtilities().get(utilityVariable).values[0];
-						} catch (Exception e) {
+							} 
+						}catch (IncompatibleEvidenceException e) {
 							e.printStackTrace();
-						} 
-					}catch (IncompatibleEvidenceException e) {
-						e.printStackTrace();
+						}
+						utilities.add(new TuningUtility(utility, variableToTest, variableToTest.getStateName(i)));
 					}
-					utilities.add(new TuningUtility(utility, variableToTest, variableToTest.getStateName(i)));
 				}
 			}
+		} catch (NotEvaluableNetworkException e1) {
+			// TODO Auto-generated catch block
+			e1.printStackTrace();
 		}
 		Collections.sort(utilities);
 		return utilities;
