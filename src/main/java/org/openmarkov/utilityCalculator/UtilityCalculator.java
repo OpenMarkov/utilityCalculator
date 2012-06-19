@@ -219,8 +219,13 @@ public class UtilityCalculator {
 	public ArrayList<TuningUtility> getBestUtilitySequence(ProbNet probNet,
 			ArrayList<Variable> tunableVariables, Variable utilityVariable,
 			int neutralStateIndex)	{
-		InferenceManager inferenceManager = new InferenceManager();
-		InferenceAlgorithm inferenceAlgorithm = inferenceManager.getDefaultInferenceAlgorithm(probNet);
+		LikelihoodWeighting inferenceAlgorithm = null;
+		try {
+			inferenceAlgorithm = new LikelihoodWeighting(probNet);
+		} catch (NotEvaluableNetworkException e1) {
+			e1.printStackTrace();
+		}
+		inferenceAlgorithm.setSampleSize(1000);
 		ArrayList<TuningUtility> bestInterventionSequence = new ArrayList<UtilityCalculator.TuningUtility>();
 		EvidenceCase groundEvidence = new EvidenceCase();
 		
@@ -257,7 +262,7 @@ public class UtilityCalculator {
 					if(i != neutralStateIndex)
 					{
 						EvidenceCase evidence = new EvidenceCase(groundEvidence);
-						double utility = 0.0;
+						double utility = Double.NEGATIVE_INFINITY;
 						try {
 							try {
 								evidence.changeFinding(new Finding(variableToTest, i));
