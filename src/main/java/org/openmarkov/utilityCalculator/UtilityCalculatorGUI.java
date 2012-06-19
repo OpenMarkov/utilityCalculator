@@ -123,6 +123,10 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog {
 				if(probNode.getNodeType() == NodeType.UTILITY)
 				{
 					utilityVariableComboBox.addItem(probNode.getName());
+					if(probNode.additionalProperties.get("targetUtility") != null)
+					{
+						utilityVariableComboBox.setSelectedItem(probNode.getName());
+					}
 				}
 			}	
 			
@@ -427,6 +431,21 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog {
 		{
 			try {
 				net.getProbNode(variableName).additionalProperties.remove("tunable");
+			} catch (ProbNodeNotFoundException e) {
+				// Can not happen
+			}
+		}
+		for(int i= 0; i < utilityVariableComboBox.getItemCount(); ++i)
+		{
+			String variableName = utilityVariableComboBox.getItemAt(i).toString();
+			try {
+				if(i == utilityVariableComboBox.getSelectedIndex())
+				{
+					net.getProbNode(variableName).additionalProperties.put("targetUtility", "true");
+				}else
+				{
+					net.getProbNode(variableName).additionalProperties.remove("targetUtility");
+				}
 			} catch (ProbNodeNotFoundException e) {
 				// Can not happen
 			}
