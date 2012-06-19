@@ -13,6 +13,7 @@ import java.util.HashMap;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.InvalidStateException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
+import org.openmarkov.core.exception.ProbNodeNotFoundException;
 import org.openmarkov.core.inference.InferenceAlgorithm;
 import org.openmarkov.core.inference.annotation.InferenceManager;
 import org.openmarkov.core.model.network.EvidenceCase;
@@ -154,6 +155,13 @@ public class UtilityCalculator {
 		return utilities;
 	}
 	
+	/**
+	 * Returns an array of tuning utilities
+	 * @param probNet
+	 * @param tunableVariables
+	 * @param neutralStateIndex
+	 * @return
+	 */
 	ArrayList<TuningUtilities> getUtilities(ProbNet probNet, ArrayList<Variable> tunableVariables,
 			int neutralStateIndex) {
 
@@ -215,10 +223,19 @@ public class UtilityCalculator {
 		}
 		return tuningUtilities;
 	}	
-	 
+	
+	/**
+	 * Returns the sequence that leads to the highest utility according to a greedy algorithm
+	 * @param probNet
+	 * @param tunableVariables
+	 * @param utilityVariable
+	 * @param currentEvidence 
+	 * @param neutralStateIndex
+	 * @return
+	 */
 	public ArrayList<TuningUtility> getBestUtilitySequence(ProbNet probNet,
 			ArrayList<Variable> tunableVariables, Variable utilityVariable,
-			int neutralStateIndex)	{
+			EvidenceCase currentEvidence, int neutralStateIndex)	{
 		LikelihoodWeighting inferenceAlgorithm = null;
 		try {
 			inferenceAlgorithm = new LikelihoodWeighting(probNet);
@@ -230,12 +247,30 @@ public class UtilityCalculator {
 		EvidenceCase groundEvidence = new EvidenceCase();
 		
 		// Calculate ground utility - 
+		for(Finding finding : currentEvidence.getFindings())
+		{
+			try {
+				groundEvidence.addFinding(new Finding(finding.getVariable(), finding.getStateIndex()));
+			} catch (InvalidStateException e) {
+				// Can not happen
+				e.printStackTrace();
+			} catch (IncompatibleEvidenceException e) {
+				// Can not happen
+				e.printStackTrace();
+			}
+		}
+
 		for(Variable tunableVariable : tunableVariables)
 		{
 			try {
-				groundEvidence.addFinding(new Finding(tunableVariable, neutralStateIndex));
+				if(groundEvidence.contains(tunableVariable))
+				{
+					groundEvidence.changeFinding(new Finding(tunableVariable, neutralStateIndex));
+				}else{
+					groundEvidence.addFinding(new Finding(tunableVariable, neutralStateIndex));	
+				}
 			} catch (InvalidStateException e) {
-				// Not going to happen
+				// Can not happen
 				e.printStackTrace();
 			} catch (IncompatibleEvidenceException e) {
 				// Can not happen

@@ -19,8 +19,6 @@ import javax.swing.JOptionPane;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
 
-import org.openmarkov.core.exception.IncompatibleEvidenceException;
-import org.openmarkov.core.exception.InvalidStateException;
 import org.openmarkov.core.exception.ProbNodeNotFoundException;
 import org.openmarkov.core.gui.dialog.io.FileFilterXLS;
 import org.openmarkov.core.gui.loader.element.OpenMarkovLogoIcon;
@@ -28,6 +26,7 @@ import org.openmarkov.core.gui.localize.StringResource;
 import org.openmarkov.core.gui.localize.StringResourceLoader;
 import org.openmarkov.core.gui.plugin.ToolPlugin;
 import org.openmarkov.core.gui.window.MainPanel;
+import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.ProbNode;
@@ -49,6 +48,7 @@ import org.openmarkov.utilityCalculator.UtilityCalculator.TuningUtility;
 public class UtilityCalculatorGUI extends javax.swing.JDialog {
 
 	private ProbNet net;
+	private EvidenceCase currentEvidence;
 	/**
 	 * Messages string resource.
 	 */
@@ -94,6 +94,9 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog {
 		{
 			net = MainPanel.getUniqueInstance().getMainPanelListenerAssistant()
 					.getCurrentNetworkPanel().getProbNet();
+			currentEvidence = MainPanel.getUniqueInstance().getMainPanelListenerAssistant()
+					.getCurrentNetworkPanel().getEditorPanel().getCurrentEvidenceCase();
+			
 			otherVariables = new Vector<String>();
 			tunableVariables = new Vector<String>();
 			for(ProbNode probNode: net.getProbNodes())
@@ -453,7 +456,7 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog {
 					} catch (ProbNodeNotFoundException e) {
 						// Can not happen
 					}						
-					ArrayList<TuningUtility> bestSequence = utilityCalculator.getBestUtilitySequence(net, tunableVariableList, utilityVariable, 1);
+					ArrayList<TuningUtility> bestSequence = utilityCalculator.getBestUtilitySequence(net, tunableVariableList, utilityVariable, currentEvidence,  1);
 					utilityReport.saveUtility(reportFilename, bestSequence);
 				}else
 				{
