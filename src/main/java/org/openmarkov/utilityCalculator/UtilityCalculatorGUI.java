@@ -95,7 +95,7 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog {
 		setDefaultCloseOperation(HIDE_ON_CLOSE);
 		setLocationRelativeTo(null);
 		
-		DefaultTableModel tableModel = new DefaultTableModel(new String[] {"Variable", "State", "Utility"}, 0);
+		DefaultTableModel tableModel = new TuningTableModel(new String[] {"Variable", "State", "Utility"});
 		resultTable.setModel(tableModel);
 		resultTable.getSelectionModel().setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 		
@@ -541,15 +541,26 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog {
 			} catch (ProbNodeNotFoundException e) {
 				// Can not happen
 			}						
-			bestSequence = utilityCalculator.getBestUtilitySequence(net, tunableVariableList, utilityVariable, currentEvidence,  1);
+//			bestSequence = utilityCalculator.getBestUtilitySequence(net, tunableVariableList, utilityVariable, currentEvidence,  1);
+//			DefaultTableModel tableModel = (DefaultTableModel)resultTable.getModel();
+//			tableModel.setRowCount(0);
+//			
+//			for(TuningUtility change : bestSequence)
+//			{
+//				Object[] row = new Object[] {change.getVariable().getName(), change.getState(), change.getUtility()};
+//				tableModel.addRow(row);
+//			}
+			
 			DefaultTableModel tableModel = (DefaultTableModel)resultTable.getModel();
 			tableModel.setRowCount(0);
 			
-			for(TuningUtility change : bestSequence)
+			TuningUtility bestTuning = utilityCalculator.getBestTuning(net, tunableVariableList, utilityVariable, currentEvidence,  1);
+			do
 			{
-				Object[] row = new Object[] {change.getVariable().getName(), change.getState(), change.getUtility()};
+				Object[] row = new Object[] {bestTuning.getVariable().getName(), bestTuning.getState(), bestTuning.getUtility()};
 				tableModel.addRow(row);
-			}
+				bestTuning = utilityCalculator.getNext(net, tunableVariableList, utilityVariable, currentEvidence,  1);
+			}while(bestTuning != null);
 			
 		}else
 		{
@@ -628,4 +639,17 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog {
     private javax.swing.JComboBox utilityVariableComboBox;
     private javax.swing.ButtonGroup utilityVariablesButtonGroup;
     // End of variables declaration//GEN-END:variables
+    
+	private class TuningTableModel extends DefaultTableModel {
+		public TuningTableModel(String[] header) {
+			super(header, 0);
+		}
+
+		@Override
+		public boolean isCellEditable(int arg0, int arg1) {
+			return false;
+		}
+	}    
 }
+
+
