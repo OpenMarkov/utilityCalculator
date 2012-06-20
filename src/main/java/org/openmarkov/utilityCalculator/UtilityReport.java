@@ -20,7 +20,6 @@ import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.hssf.util.HSSFColor;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.utilityCalculator.UtilityCalculator.TuningUtilities;
-import org.openmarkov.utilityCalculator.UtilityCalculator.TuningUtility;
 
 public class UtilityReport {
 
@@ -29,7 +28,7 @@ public class UtilityReport {
 		
 	}
 	
-	public void saveUtility(String filename, ArrayList<TuningUtility> tuningUtilities)
+	public void saveTuningList(String filename, ArrayList<Tuning> tuningUtilities)
         throws IOException
     {
         // create a workbook
@@ -67,7 +66,7 @@ public class UtilityReport {
         HSSFCellStyle rowStyle = wb.createCellStyle();
         rowStyle.setFont (font);
 
-        for(TuningUtility tuningUtility: tuningUtilities)
+        for(Tuning tuningUtility: tuningUtilities)
         {
         	HSSFRow row = sheet.createRow (rowIndex);        	
 

@@ -6,9 +6,11 @@
 
 package org.openmarkov.utilityCalculator;
 
+import java.awt.Cursor;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 import java.util.Vector;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -17,10 +19,10 @@ import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.ListSelectionModel;
+import javax.swing.SwingWorker;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
 import javax.swing.table.DefaultTableModel;
-import javax.swing.table.TableModel;
 
 import org.openmarkov.core.exception.ProbNodeNotFoundException;
 import org.openmarkov.core.gui.dialog.io.FileFilterXLS;
@@ -35,7 +37,6 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.ProbNode;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.utilityCalculator.UtilityCalculator.TuningUtilities;
-import org.openmarkov.utilityCalculator.UtilityCalculator.TuningUtility;
 
 /**
  * GUI for the utility calculator
@@ -53,7 +54,7 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog {
 	private ProbNet net;
 	private EvidenceCase currentEvidence;
 	private ArrayList<TuningUtilities> allTuningUtilities;
-	private ArrayList<TuningUtility> bestSequence;
+	private ArrayList<Tuning> bestSequence;
 	/**
 	 * Messages string resource.
 	 */
@@ -475,7 +476,7 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog {
 				UtilityReport utilityReport = new UtilityReport();
 				if(bestSequenceReportRadioButton.isSelected())
 				{			
-					utilityReport.saveUtility(reportFilename, bestSequence);
+					utilityReport.saveTuningList(reportFilename, bestSequence);
 				}else{
 					utilityReport.saveAllUtilities(reportFilename, allTuningUtilities);
 				}
@@ -532,7 +533,7 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog {
 			}
 		}
 
-		UtilityCalculator utilityCalculator = new UtilityCalculator();
+		
 		if(bestSequenceReportRadioButton.isSelected())
 		{
 			Variable utilityVariable = null;
@@ -541,50 +542,37 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog {
 			} catch (ProbNodeNotFoundException e) {
 				// Can not happen
 			}						
-//			bestSequence = utilityCalculator.getBestUtilitySequence(net, tunableVariableList, utilityVariable, currentEvidence,  1);
-//			DefaultTableModel tableModel = (DefaultTableModel)resultTable.getModel();
-//			tableModel.setRowCount(0);
-//			
-//			for(TuningUtility change : bestSequence)
-//			{
-//				Object[] row = new Object[] {change.getVariable().getName(), change.getState(), change.getUtility()};
-//				tableModel.addRow(row);
-//			}
-			
+
 			DefaultTableModel tableModel = (DefaultTableModel)resultTable.getModel();
 			tableModel.setRowCount(0);
+			BestSequenceSearchTask bestSequenceSearchTask = new BestSequenceSearchTask(net, tunableVariableList, utilityVariable, currentEvidence, 1);
+			setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+			runButton.setEnabled(false);
+			closeButton.setEnabled(false);
+			saveReportButton.setEnabled(false);
 			
-			TuningUtility bestTuning = utilityCalculator.getBestTuning(net, tunableVariableList, utilityVariable, currentEvidence,  1);
-			do
-			{
-				Object[] row = new Object[] {bestTuning.getVariable().getName(), bestTuning.getState(), bestTuning.getUtility()};
-				tableModel.addRow(row);
-				bestTuning = utilityCalculator.getNext(net, tunableVariableList, utilityVariable, currentEvidence,  1);
-			}while(bestTuning != null);
+			bestSequenceSearchTask.execute();
 			
 		}else
 		{
+			UtilityCalculator utilityCalculator = new UtilityCalculator();			
 			if(selectedUtilityVariableRadioButton.isSelected())
 			{
+				
 				Variable utilityVariable = null;
 				try {
 					utilityVariable = net.getVariable(utilityVariableComboBox.getSelectedItem().toString());
 				} catch (ProbNodeNotFoundException e) {
 					// Can not happen
 				}						
-				ArrayList<TuningUtility> tuningUtilities = utilityCalculator.getUtility(net, utilityVariable, tunableVariableList, 1);
+				ArrayList<Tuning> tuningUtilities = utilityCalculator.getUtility(net, utilityVariable, tunableVariableList, 1);
 			}else
 			{
 				allTuningUtilities = utilityCalculator.getUtilities(net, tunableVariableList, 1);
 			}
+	        saveReportButton.setEnabled(true);
 		}
-        JOptionPane.showMessageDialog(
-                null,
-                "The search has finished.",
-                "Utility Calculator",
-                JOptionPane.INFORMATION_MESSAGE);
         
-        saveReportButton.setEnabled(true);
 	}// GEN-LAST:event_EvaluateButtonActionPerformed
 
 	private void toTunableBtnActionPerformed(java.awt.event.ActionEvent evt) {// GEN-FIRST:event_jButton1ActionPerformed
@@ -650,6 +638,71 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog {
 			return false;
 		}
 	}    
+	
+	private class BestSequenceSearchTask extends SwingWorker<List<Tuning>, Tuning>
+	{
+		ProbNet net;
+		ArrayList<Variable> tunableVariables;
+		Variable utilityVariable;
+		EvidenceCase currentEvidence;
+		int neutralStateIndex;
+		
+		public BestSequenceSearchTask(ProbNet net,
+				ArrayList<Variable> tunableVariables, Variable utilityVariable,
+				EvidenceCase currentEvidence, int neutralStateIndex) {
+			super();
+			this.net = net;
+			this.tunableVariables = tunableVariables;
+			this.utilityVariable = utilityVariable;
+			this.currentEvidence = currentEvidence;
+			this.neutralStateIndex = neutralStateIndex;
+		}
+
+
+
+		@Override
+		protected List<Tuning> doInBackground() throws Exception {
+			BestSequenceCalculator bestSequenceCalculator = new BestSequenceCalculator(net, tunableVariables, utilityVariable, currentEvidence, neutralStateIndex);
+			setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+			Tuning bestTuning = bestSequenceCalculator.getBestTuning();
+			do
+			{
+				publish(bestTuning);
+				bestTuning = bestSequenceCalculator.getNext();
+			}while(bestTuning != null);			
+			return null;
+		}
+
+
+		@Override
+		protected void done() {
+			setCursor(Cursor.getDefaultCursor());
+			runButton.setEnabled(true);
+			saveReportButton.setEnabled(true);
+			closeButton.setEnabled(true);
+			
+	        JOptionPane.showMessageDialog(
+	                null,
+	                "The search has finished.",
+	                "Utility Calculator",
+	                JOptionPane.INFORMATION_MESSAGE);	
+		}
+
+		@Override
+		protected void process(List<Tuning> chunks) {
+			super.process(chunks);
+			DefaultTableModel tableModel = (DefaultTableModel)resultTable.getModel();
+			for(Tuning bestTuning : chunks)
+			{
+				Object[] row = new Object[] {bestTuning.getVariable().getName(), bestTuning.getState(), bestTuning.getUtility()};
+				tableModel.addRow(row);
+			}
+		}
+		
+		
+		
+	}
+	
 }
 
 
