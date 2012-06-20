@@ -7,6 +7,8 @@
 package org.openmarkov.utilityCalculator;
 
 import java.awt.Cursor;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.io.IOException;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
@@ -57,6 +59,8 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog {
 	private EvidenceCase currentEvidence;
 	private ArrayList<TuningUtilities> allTuningUtilities;
 	private List<Tuning> bestSequence;
+	private List<Tuning> nextTunings;
+	private BestSequenceCalculator bestSequenceCalculator;
 	/**
 	 * Messages string resource.
 	 */
@@ -98,10 +102,24 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog {
 		setDefaultCloseOperation(HIDE_ON_CLOSE);
 		setLocationRelativeTo(null);
 		
-		DefaultTableModel tableModel = new TuningTableModel(new String[] {"Variable", "State", "Utility"});
-		resultTable.setModel(tableModel);
-		resultTable.getSelectionModel().setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-		
+		DefaultTableModel tuningSequenceTableModel = new TuningTableModel();
+		tuningSequenceTable.setModel(tuningSequenceTableModel);
+		tuningSequenceTable.getSelectionModel().setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+
+		DefaultTableModel nextTuningTableModel = new TuningTableModel();
+		nextTuningTable.setModel(nextTuningTableModel);
+		nextTuningTable.getSelectionModel().setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+		nextTuningTable.addMouseListener(new MouseAdapter() {
+			@Override
+			public void mouseClicked(MouseEvent e) {
+				super.mouseClicked(e);
+				if(e.getClickCount()>1)
+				{
+					applySelectedTuning();
+				}
+			}
+			
+		});
 		
 		if(MainPanel.getUniqueInstance().getMainPanelListenerAssistant()
 				.getCurrentNetworkPanel()!= null)
@@ -166,7 +184,7 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog {
     private void initComponents() {
 
         utilityVariablesButtonGroup = new javax.swing.ButtonGroup();
-        reportTypeButtonGroup = new javax.swing.ButtonGroup();
+        searchTypeButtonGroup = new javax.swing.ButtonGroup();
         jPanel5 = new javax.swing.JPanel();
         runButton = new javax.swing.JButton();
         closeButton = new javax.swing.JButton();
@@ -185,16 +203,20 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog {
         selectedUtilityVariableRadioButton = new javax.swing.JRadioButton();
         allUtilityVariablesRadioButton = new javax.swing.JRadioButton();
         jPanel3 = new javax.swing.JPanel();
-        bestSequenceReportRadioButton = new javax.swing.JRadioButton();
-        bestUtilitiesReportRadioButton = new javax.swing.JRadioButton();
+        automaticSearchRadioButton = new javax.swing.JRadioButton();
+        steppedSearchRadioButton = new javax.swing.JRadioButton();
+        jPanel4 = new javax.swing.JPanel();
         jScrollPane2 = new javax.swing.JScrollPane();
-        resultTable = new javax.swing.JTable();
+        tuningSequenceTable = new javax.swing.JTable();
+        jPanel6 = new javax.swing.JPanel();
+        jScrollPane3 = new javax.swing.JScrollPane();
+        nextTuningTable = new javax.swing.JTable();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("OpenMarkov - Utility Calculator");
-        setPreferredSize(new java.awt.Dimension(465, 700));
+        setPreferredSize(new java.awt.Dimension(465, 820));
 
-        runButton.setText("Evaluate");
+        runButton.setText("Run");
         runButton.setEnabled(false);
         runButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -223,7 +245,7 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog {
         jPanel5Layout.setHorizontalGroup(
             jPanel5Layout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
             .add(jPanel5Layout.createSequentialGroup()
-                .add(73, 73, 73)
+                .add(79, 79, 79)
                 .add(runButton)
                 .addPreferredGap(org.jdesktop.layout.LayoutStyle.UNRELATED)
                 .add(saveReportButton)
@@ -236,13 +258,13 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog {
 
         jPanel5Layout.setVerticalGroup(
             jPanel5Layout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
-            .add(jPanel5Layout.createSequentialGroup()
-                .addContainerGap()
+            .add(org.jdesktop.layout.GroupLayout.TRAILING, jPanel5Layout.createSequentialGroup()
+                .addContainerGap(org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .add(jPanel5Layout.createParallelGroup(org.jdesktop.layout.GroupLayout.BASELINE)
                     .add(runButton)
                     .add(closeButton, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
                     .add(saveReportButton))
-                .addContainerGap(org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap())
         );
 
         jPanel2.setBorder(javax.swing.BorderFactory.createTitledBorder("Variables"));
@@ -284,38 +306,39 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog {
         jPanel2Layout.setHorizontalGroup(
             jPanel2Layout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
             .add(jPanel2Layout.createSequentialGroup()
-                .add(34, 34, 34)
+                .addContainerGap()
                 .add(jPanel2Layout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
                     .add(jPanel2Layout.createSequentialGroup()
-                        .add(tunableVarsScrollPane, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, 138, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(org.jdesktop.layout.LayoutStyle.RELATED, 20, Short.MAX_VALUE)
+                        .add(tunableVarsScrollPane, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, 154, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
+                        .add(18, 18, 18)
                         .add(jPanel2Layout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
                             .add(toTunableBtn, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, 44, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
-                            .add(toOtherBtn, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, 44, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE))
-                        .add(18, 18, 18))
-                    .add(jPanel2Layout.createSequentialGroup()
-                        .add(jLabel2)
-                        .add(123, 123, 123)))
+                            .add(toOtherBtn, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, 44, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)))
+                    .add(jLabel2))
+                .add(18, 18, 18)
                 .add(jPanel2Layout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
-                    .add(jLabel3)
-                    .add(otherVarsScrollPane, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, 148, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)))
+                    .add(jPanel2Layout.createSequentialGroup()
+                        .add(0, 0, Short.MAX_VALUE)
+                        .add(jLabel3)
+                        .add(94, 94, 94))
+                    .add(jPanel2Layout.createSequentialGroup()
+                        .add(otherVarsScrollPane)
+                        .add(24, 24, 24))))
         );
         jPanel2Layout.setVerticalGroup(
             jPanel2Layout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
             .add(jPanel2Layout.createSequentialGroup()
-                .addContainerGap()
                 .add(jPanel2Layout.createParallelGroup(org.jdesktop.layout.GroupLayout.BASELINE)
                     .add(jLabel2)
                     .add(jLabel3))
                 .addPreferredGap(org.jdesktop.layout.LayoutStyle.RELATED)
-                .add(jPanel2Layout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
-                    .add(otherVarsScrollPane, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, 206, Short.MAX_VALUE)
-                    .add(org.jdesktop.layout.GroupLayout.TRAILING, tunableVarsScrollPane, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, 206, Short.MAX_VALUE)
+                .add(jPanel2Layout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING, false)
                     .add(jPanel2Layout.createSequentialGroup()
                         .add(toTunableBtn)
                         .addPreferredGap(org.jdesktop.layout.LayoutStyle.RELATED)
-                        .add(toOtherBtn)
-                        .add(0, 154, Short.MAX_VALUE))))
+                        .add(toOtherBtn))
+                    .add(tunableVarsScrollPane)
+                    .add(otherVarsScrollPane, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, 175, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)))
         );
 
         jPanel1.setBorder(javax.swing.BorderFactory.createTitledBorder("Utility variable"));
@@ -368,14 +391,14 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog {
                     .add(utilityVariableComboBox, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)))
         );
 
-        jPanel3.setBorder(javax.swing.BorderFactory.createTitledBorder("Report type"));
+        jPanel3.setBorder(javax.swing.BorderFactory.createTitledBorder("Search type"));
 
-        reportTypeButtonGroup.add(bestSequenceReportRadioButton);
-        bestSequenceReportRadioButton.setSelected(true);
-        bestSequenceReportRadioButton.setText("Best sequence");
+        searchTypeButtonGroup.add(automaticSearchRadioButton);
+        automaticSearchRadioButton.setSelected(true);
+        automaticSearchRadioButton.setText("Automatic");
 
-        reportTypeButtonGroup.add(bestUtilitiesReportRadioButton);
-        bestUtilitiesReportRadioButton.setText("Utilities");
+        searchTypeButtonGroup.add(steppedSearchRadioButton);
+        steppedSearchRadioButton.setLabel("Step-by-step");
 
         org.jdesktop.layout.GroupLayout jPanel3Layout = new org.jdesktop.layout.GroupLayout(jPanel3);
         jPanel3.setLayout(jPanel3Layout);
@@ -383,19 +406,23 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog {
             jPanel3Layout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
             .add(jPanel3Layout.createSequentialGroup()
                 .addContainerGap()
-                .add(bestSequenceReportRadioButton)
+                .add(automaticSearchRadioButton)
                 .add(18, 18, 18)
-                .add(bestUtilitiesReportRadioButton)
+                .add(steppedSearchRadioButton)
                 .addContainerGap(org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         jPanel3Layout.setVerticalGroup(
             jPanel3Layout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
             .add(jPanel3Layout.createParallelGroup(org.jdesktop.layout.GroupLayout.BASELINE)
-                .add(bestSequenceReportRadioButton)
-                .add(bestUtilitiesReportRadioButton))
+                .add(automaticSearchRadioButton)
+                .add(steppedSearchRadioButton))
         );
 
-        resultTable.setModel(new javax.swing.table.DefaultTableModel(
+        steppedSearchRadioButton.getAccessibleContext().setAccessibleName("SetByStep");
+
+        jPanel4.setBorder(javax.swing.BorderFactory.createTitledBorder("Tuning sequence"));
+
+        tuningSequenceTable.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null},
                 {null, null, null, null},
@@ -406,27 +433,70 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
-        jScrollPane2.setViewportView(resultTable);
+        jScrollPane2.setViewportView(tuningSequenceTable);
+
+        org.jdesktop.layout.GroupLayout jPanel4Layout = new org.jdesktop.layout.GroupLayout(jPanel4);
+        jPanel4.setLayout(jPanel4Layout);
+        jPanel4Layout.setHorizontalGroup(
+            jPanel4Layout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
+            .add(jPanel4Layout.createSequentialGroup()
+                .addContainerGap()
+                .add(jScrollPane2, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, 413, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(20, Short.MAX_VALUE))
+        );
+        jPanel4Layout.setVerticalGroup(
+            jPanel4Layout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
+            .add(jPanel4Layout.createSequentialGroup()
+                .add(jScrollPane2, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, 128, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
+                .add(0, 22, Short.MAX_VALUE))
+        );
+
+        jPanel6.setBorder(javax.swing.BorderFactory.createTitledBorder("Next tuning"));
+
+        nextTuningTable.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
+            }
+        ));
+        jScrollPane3.setViewportView(nextTuningTable);
+
+        org.jdesktop.layout.GroupLayout jPanel6Layout = new org.jdesktop.layout.GroupLayout(jPanel6);
+        jPanel6.setLayout(jPanel6Layout);
+        jPanel6Layout.setHorizontalGroup(
+            jPanel6Layout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
+            .add(jPanel6Layout.createSequentialGroup()
+                .addContainerGap(org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .add(jScrollPane3, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, 413, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap())
+        );
+        jPanel6Layout.setVerticalGroup(
+            jPanel6Layout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
+            .add(jScrollPane3, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, 128, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
+        );
 
         org.jdesktop.layout.GroupLayout layout = new org.jdesktop.layout.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
             .add(layout.createSequentialGroup()
-                .add(layout.createParallelGroup(org.jdesktop.layout.GroupLayout.TRAILING)
+                .addContainerGap()
+                .add(layout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
+                    .add(jPanel3, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .add(layout.createSequentialGroup()
-                        .addContainerGap()
-                        .add(layout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
-                            .add(jPanel5, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .add(layout.createSequentialGroup()
-                                .add(layout.createParallelGroup(org.jdesktop.layout.GroupLayout.TRAILING, false)
-                                    .add(jPanel1, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                    .add(org.jdesktop.layout.GroupLayout.LEADING, jPanel3, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                    .add(org.jdesktop.layout.GroupLayout.LEADING, jPanel2, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                                .add(0, 0, Short.MAX_VALUE))))
-                    .add(org.jdesktop.layout.GroupLayout.LEADING, layout.createSequentialGroup()
-                        .add(18, 18, 18)
-                        .add(jScrollPane2, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, 413, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)))
+                        .add(jPanel6, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
+                        .add(0, 0, Short.MAX_VALUE))
+                    .add(org.jdesktop.layout.GroupLayout.TRAILING, jPanel5, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .add(org.jdesktop.layout.GroupLayout.TRAILING, layout.createSequentialGroup()
+                        .add(0, 0, Short.MAX_VALUE)
+                        .add(jPanel4, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE))
+                    .add(jPanel2, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .add(jPanel1, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addContainerGap())
         );
         layout.setVerticalGroup(
@@ -434,15 +504,17 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog {
             .add(org.jdesktop.layout.GroupLayout.TRAILING, layout.createSequentialGroup()
                 .addContainerGap(org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .add(jPanel1, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
-                .add(18, 18, 18)
+                .addPreferredGap(org.jdesktop.layout.LayoutStyle.UNRELATED)
                 .add(jPanel2, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
-                .add(18, 18, 18)
+                .add(5, 5, 5)
                 .add(jPanel3, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
-                .add(18, 18, 18)
-                .add(jScrollPane2, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, 128, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(org.jdesktop.layout.LayoutStyle.RELATED)
+                .add(jPanel4, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(org.jdesktop.layout.LayoutStyle.RELATED)
+                .add(jPanel6, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(org.jdesktop.layout.LayoutStyle.RELATED)
                 .add(jPanel5, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap())
+                .add(118, 118, 118))
         );
 
         pack();
@@ -475,12 +547,7 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog {
 			try
 			{
 				UtilityReport utilityReport = new UtilityReport();
-				if(bestSequenceReportRadioButton.isSelected())
-				{			
-					utilityReport.saveTuningList(reportFilename, bestSequence);
-				}else{
-					utilityReport.saveAllUtilities(reportFilename, allTuningUtilities);
-				}
+				utilityReport.saveTuningList(reportFilename, bestSequence);
 			} catch (IOException e) {
 		            JOptionPane.showMessageDialog (null,
 		                    "Error while trying to generate report",
@@ -533,19 +600,24 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog {
 				// Can not happen
 			}
 		}
-
 		
-		if(bestSequenceReportRadioButton.isSelected())
-		{
-			Variable utilityVariable = null;
-			try {
-				utilityVariable = net.getVariable(utilityVariableComboBox.getSelectedItem().toString());
-			} catch (ProbNodeNotFoundException e) {
-				// Can not happen
-			}						
+		Variable utilityVariable = null;
+		try {
+			utilityVariable = net.getVariable(utilityVariableComboBox.getSelectedItem().toString());
+		} catch (ProbNodeNotFoundException e) {
+			// Can not happen
+		}						
 
-			DefaultTableModel tableModel = (DefaultTableModel)resultTable.getModel();
-			tableModel.setRowCount(0);
+		//Clean tuning sequence table
+		DefaultTableModel tuningSequenceTableModel = (DefaultTableModel)tuningSequenceTable.getModel();
+		tuningSequenceTableModel.setRowCount(0);
+
+		//Clean next tunings table
+		DefaultTableModel nextTuningTableModel = (DefaultTableModel)nextTuningTable.getModel();
+		nextTuningTableModel.setRowCount(0);
+		
+		if(automaticSearchRadioButton.isSelected())
+		{
 			BestSequenceSearchTask bestSequenceSearchTask = new BestSequenceSearchTask(net, tunableVariableList, utilityVariable, currentEvidence, 1);
 			setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
 			runButton.setEnabled(false);
@@ -556,22 +628,9 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog {
 			
 		}else
 		{
-			UtilityCalculator utilityCalculator = new UtilityCalculator();			
-			if(selectedUtilityVariableRadioButton.isSelected())
-			{
-				
-				Variable utilityVariable = null;
-				try {
-					utilityVariable = net.getVariable(utilityVariableComboBox.getSelectedItem().toString());
-				} catch (ProbNodeNotFoundException e) {
-					// Can not happen
-				}						
-				ArrayList<Tuning> tuningUtilities = utilityCalculator.getUtility(net, utilityVariable, tunableVariableList, 1);
-			}else
-			{
-				allTuningUtilities = utilityCalculator.getUtilities(net, tunableVariableList, 1);
-			}
-	        saveReportButton.setEnabled(true);
+			bestSequenceCalculator = new BestSequenceCalculator(net, tunableVariableList, utilityVariable, currentEvidence, 1);			
+			updateNextTuningsTable(bestSequenceCalculator.getBestTunings());
+			saveReportButton.setEnabled(true);
 		}
         
 	}// GEN-LAST:event_EvaluateButtonActionPerformed
@@ -602,36 +661,67 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog {
 		runButton.setEnabled(!tunableVariables.isEmpty());
 	}// GEN-LAST:event_jButton3ActionPerformed
 
+	private void updateNextTuningsTable(List<Tuning> tunings) {
+		nextTunings = tunings;
+		DefaultTableModel tableModel = (DefaultTableModel)nextTuningTable.getModel();
+		tableModel.setRowCount(0);
+		setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+ 	    DecimalFormat df = new DecimalFormat("#.##");
+		
+		for(Tuning tuning : nextTunings)
+		{
+			Object[] row = new Object[] {tuning.getVariable().getName(), tuning.getState(), df.format(tuning.getUtility())};
+			tableModel.addRow(row);
+		}
+		setCursor(Cursor.getDefaultCursor());
+	}
+	
+	private void applySelectedTuning() {
+		Tuning selectedTuning = nextTunings.get(nextTuningTable.getSelectedRow());
+		bestSequenceCalculator.applyTuning(selectedTuning);
+		DefaultTableModel tableModel = (DefaultTableModel)tuningSequenceTable.getModel();
+ 	    DecimalFormat df = new DecimalFormat("#.##");
+		tableModel.addRow(new Object[] {
+				selectedTuning.getVariable().getName(),
+				selectedTuning.getState(),
+				df.format(selectedTuning.getUtility()) });
+		updateNextTuningsTable(bestSequenceCalculator.getNextTunings());
+	}	
+	
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JRadioButton allUtilityVariablesRadioButton;
-    private javax.swing.JRadioButton bestSequenceReportRadioButton;
-    private javax.swing.JRadioButton bestUtilitiesReportRadioButton;
+    private javax.swing.JRadioButton automaticSearchRadioButton;
     private static javax.swing.JButton closeButton;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
+    private javax.swing.JPanel jPanel4;
     private javax.swing.JPanel jPanel5;
+    private javax.swing.JPanel jPanel6;
     private javax.swing.JScrollPane jScrollPane2;
+    private javax.swing.JScrollPane jScrollPane3;
+    private javax.swing.JTable nextTuningTable;
     private javax.swing.JList otherVariableList;
     private javax.swing.JScrollPane otherVarsScrollPane;
-    private javax.swing.ButtonGroup reportTypeButtonGroup;
-    private javax.swing.JTable resultTable;
     private static javax.swing.JButton runButton;
     private javax.swing.JButton saveReportButton;
+    private javax.swing.ButtonGroup searchTypeButtonGroup;
     private javax.swing.JRadioButton selectedUtilityVariableRadioButton;
+    private javax.swing.JRadioButton steppedSearchRadioButton;
     private javax.swing.JButton toOtherBtn;
     private javax.swing.JButton toTunableBtn;
     private javax.swing.JList tunableVariableList;
     private javax.swing.JScrollPane tunableVarsScrollPane;
+    private javax.swing.JTable tuningSequenceTable;
     private javax.swing.JComboBox utilityVariableComboBox;
     private javax.swing.ButtonGroup utilityVariablesButtonGroup;
     // End of variables declaration//GEN-END:variables
     
 	private class TuningTableModel extends DefaultTableModel {
-		public TuningTableModel(String[] header) {
-			super(header, 0);
+		public TuningTableModel() {
+			super(new String[] {"Variable", "State", "Utility"}, 0);
 		}
 
 		@Override
@@ -664,14 +754,14 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog {
 		@Override
 		protected List<Tuning> doInBackground() throws Exception {
 			List<Tuning> bestSequence = new ArrayList<Tuning>();
-			BestSequenceCalculator bestSequenceCalculator = new BestSequenceCalculator(net, tunableVariables, utilityVariable, currentEvidence, neutralStateIndex);
+			bestSequenceCalculator = new BestSequenceCalculator(net, tunableVariables, utilityVariable, currentEvidence, neutralStateIndex);
 			setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
 			Tuning bestTuning = bestSequenceCalculator.getBestTuning();
 			do
 			{
 				publish(bestTuning);
 				bestSequence.add(bestTuning);
-				bestTuning = bestSequenceCalculator.getNext();
+				bestTuning = bestSequenceCalculator.getNextTuning();
 			}while(bestTuning != null);			
 			return bestSequence;
 		}
@@ -704,7 +794,7 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog {
 		@Override
 		protected void process(List<Tuning> chunks) {
 			super.process(chunks);
-			DefaultTableModel tableModel = (DefaultTableModel)resultTable.getModel();
+			DefaultTableModel tableModel = (DefaultTableModel)tuningSequenceTable.getModel();
      	    DecimalFormat df = new DecimalFormat("#.##");
 			
 			for(Tuning bestTuning : chunks)
