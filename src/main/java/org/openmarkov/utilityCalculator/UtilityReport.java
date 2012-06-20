@@ -9,6 +9,7 @@ package org.openmarkov.utilityCalculator;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.List;
 
 import org.apache.poi.hssf.usermodel.HSSFCell;
 import org.apache.poi.hssf.usermodel.HSSFCellStyle;
@@ -28,7 +29,7 @@ public class UtilityReport {
 		
 	}
 	
-	public void saveTuningList(String filename, ArrayList<Tuning> tuningUtilities)
+	public void saveTuningList(String filename, List<Tuning> bestSequence)
         throws IOException
     {
         // create a workbook
@@ -66,7 +67,7 @@ public class UtilityReport {
         HSSFCellStyle rowStyle = wb.createCellStyle();
         rowStyle.setFont (font);
 
-        for(Tuning tuningUtility: tuningUtilities)
+        for(Tuning tuningUtility: bestSequence)
         {
         	HSSFRow row = sheet.createRow (rowIndex);        	
 

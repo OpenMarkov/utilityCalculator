@@ -8,10 +8,12 @@ package org.openmarkov.utilityCalculator;
 
 import java.awt.Cursor;
 import java.io.IOException;
+import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Vector;
+import java.util.concurrent.ExecutionException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -54,7 +56,7 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog {
 	private ProbNet net;
 	private EvidenceCase currentEvidence;
 	private ArrayList<TuningUtilities> allTuningUtilities;
-	private ArrayList<Tuning> bestSequence;
+	private List<Tuning> bestSequence;
 	/**
 	 * Messages string resource.
 	 */
@@ -393,7 +395,6 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog {
                 .add(bestUtilitiesReportRadioButton))
         );
 
-        resultTable.setAutoCreateRowSorter(true);
         resultTable.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null},
@@ -662,15 +663,17 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog {
 
 		@Override
 		protected List<Tuning> doInBackground() throws Exception {
+			List<Tuning> bestSequence = new ArrayList<Tuning>();
 			BestSequenceCalculator bestSequenceCalculator = new BestSequenceCalculator(net, tunableVariables, utilityVariable, currentEvidence, neutralStateIndex);
 			setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
 			Tuning bestTuning = bestSequenceCalculator.getBestTuning();
 			do
 			{
 				publish(bestTuning);
+				bestSequence.add(bestTuning);
 				bestTuning = bestSequenceCalculator.getNext();
 			}while(bestTuning != null);			
-			return null;
+			return bestSequence;
 		}
 
 
@@ -680,6 +683,16 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog {
 			runButton.setEnabled(true);
 			saveReportButton.setEnabled(true);
 			closeButton.setEnabled(true);
+			
+			try {
+				bestSequence = get();
+			} catch (InterruptedException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			} catch (ExecutionException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
 			
 	        JOptionPane.showMessageDialog(
 	                null,
@@ -692,14 +705,14 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog {
 		protected void process(List<Tuning> chunks) {
 			super.process(chunks);
 			DefaultTableModel tableModel = (DefaultTableModel)resultTable.getModel();
+     	    DecimalFormat df = new DecimalFormat("#.##");
+			
 			for(Tuning bestTuning : chunks)
 			{
-				Object[] row = new Object[] {bestTuning.getVariable().getName(), bestTuning.getState(), bestTuning.getUtility()};
+				Object[] row = new Object[] {bestTuning.getVariable().getName(), bestTuning.getState(), df.format(bestTuning.getUtility())};
 				tableModel.addRow(row);
 			}
 		}
-		
-		
 		
 	}
 	
