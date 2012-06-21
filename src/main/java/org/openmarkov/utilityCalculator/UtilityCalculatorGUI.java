@@ -28,6 +28,7 @@ import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
 import javax.swing.table.DefaultTableModel;
 
+import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.ProbNodeNotFoundException;
 import org.openmarkov.core.gui.dialog.io.FileFilterXLS;
 import org.openmarkov.core.gui.loader.element.OpenMarkovLogoIcon;
@@ -308,21 +309,22 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog {
                 .addContainerGap()
                 .add(jPanel2Layout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
                     .add(jPanel2Layout.createSequentialGroup()
-                        .add(tunableVarsScrollPane, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, 154, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
-                        .add(18, 18, 18)
+                        .add(jLabel2)
+                        .add(0, 0, Short.MAX_VALUE))
+                    .add(jPanel2Layout.createSequentialGroup()
+                        .add(tunableVarsScrollPane)
+                        .addPreferredGap(org.jdesktop.layout.LayoutStyle.UNRELATED)
                         .add(jPanel2Layout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
                             .add(toTunableBtn, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, 44, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
-                            .add(toOtherBtn, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, 44, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)))
-                    .add(jLabel2))
-                .add(18, 18, 18)
+                            .add(toOtherBtn, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, 44, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE))))
+                .addPreferredGap(org.jdesktop.layout.LayoutStyle.UNRELATED)
                 .add(jPanel2Layout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
-                    .add(jPanel2Layout.createSequentialGroup()
-                        .add(0, 0, Short.MAX_VALUE)
+                    .add(org.jdesktop.layout.GroupLayout.TRAILING, jPanel2Layout.createSequentialGroup()
                         .add(jLabel3)
                         .add(94, 94, 94))
-                    .add(jPanel2Layout.createSequentialGroup()
-                        .add(otherVarsScrollPane)
-                        .add(24, 24, 24))))
+                    .add(org.jdesktop.layout.GroupLayout.TRAILING, jPanel2Layout.createSequentialGroup()
+                        .add(otherVarsScrollPane, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, 179, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
+                        .addContainerGap())))
         );
         jPanel2Layout.setVerticalGroup(
             jPanel2Layout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
@@ -336,8 +338,9 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog {
                         .add(toTunableBtn)
                         .addPreferredGap(org.jdesktop.layout.LayoutStyle.RELATED)
                         .add(toOtherBtn))
-                    .add(tunableVarsScrollPane)
-                    .add(otherVarsScrollPane, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, 175, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)))
+                    .add(tunableVarsScrollPane, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, 122, Short.MAX_VALUE)
+                    .add(otherVarsScrollPane, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE))
+                .add(53, 53, 53))
         );
 
         jPanel1.setBorder(javax.swing.BorderFactory.createTitledBorder("Utility variable"));
@@ -490,8 +493,8 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog {
                 .addContainerGap(org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .add(jPanel1, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(org.jdesktop.layout.LayoutStyle.RELATED)
-                .add(jPanel2, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, 172, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
-                .add(5, 5, 5)
+                .add(jPanel2, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, 171, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(org.jdesktop.layout.LayoutStyle.RELATED)
                 .add(jPanel3, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(org.jdesktop.layout.LayoutStyle.RELATED)
                 .add(jPanel4, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
@@ -593,19 +596,27 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog {
 		DefaultTableModel nextTuningTableModel = (DefaultTableModel)nextTuningTable.getModel();
 		nextTuningTableModel.setRowCount(0);
 		
-		bestSequenceCalculator = new BestSequenceCalculator(net, tunableVariableList, utilityVariable, currentEvidence, 1);	
-		DecimalFormat df = new DecimalFormat("#.##");
-		lblTotalUtility.setText(df.format(bestSequenceCalculator.getGroundUtility()));	
-		if(automaticSearchRadioButton.isSelected())
-		{
-			BestSequenceSearchTask bestSequenceSearchTask = new BestSequenceSearchTask(bestSequenceCalculator);
-			bestSequenceSearchTask.execute();
-			
-		}else
-		{
-			NextTuningsSearchTask nextTuningsSearchTask = new NextTuningsSearchTask(bestSequenceCalculator);
-			nextTuningsSearchTask.execute();
-		}
+		try {
+			bestSequenceCalculator = new BestSequenceCalculator(net, tunableVariableList, utilityVariable, currentEvidence, 1);
+			DecimalFormat df = new DecimalFormat("#.##");
+			lblTotalUtility.setText(df.format(bestSequenceCalculator.getGroundUtility()));	
+			if(automaticSearchRadioButton.isSelected())
+			{
+				BestSequenceSearchTask bestSequenceSearchTask = new BestSequenceSearchTask(bestSequenceCalculator);
+				bestSequenceSearchTask.execute();
+				
+			}else
+			{
+				NextTuningsSearchTask nextTuningsSearchTask = new NextTuningsSearchTask(bestSequenceCalculator);
+				nextTuningsSearchTask.execute();
+			}
+		} catch (IncompatibleEvidenceException e) {
+			JOptionPane.showMessageDialog (null,
+                    "Ground evidence is incompatible with current evidence",
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE);			
+		}	
+
 		
         
 	}// GEN-LAST:event_EvaluateButtonActionPerformed

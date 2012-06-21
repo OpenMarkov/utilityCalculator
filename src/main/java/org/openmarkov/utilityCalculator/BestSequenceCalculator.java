@@ -34,7 +34,7 @@ public class BestSequenceCalculator {
 	
 	public BestSequenceCalculator(ProbNet probNet,
 			ArrayList<Variable> tunableVariables, Variable utilityVariable,
-			EvidenceCase currentEvidence, int neutralStateIndex)
+			EvidenceCase currentEvidence, int neutralStateIndex) throws IncompatibleEvidenceException
 	{
 		this.probNet = probNet;
 		this.tunableVariables = tunableVariables;
@@ -60,13 +60,13 @@ public class BestSequenceCalculator {
 		return inferenceAlgorithm;
 	}
 
-	public Tuning getBestTuning() 
+	public Tuning getBestTuning() throws IncompatibleEvidenceException 
 	{
 		init();
 		return getNextTuning();
 	}
 	
-	public List<Tuning> getBestTunings() 
+	public List<Tuning> getBestTunings() throws IncompatibleEvidenceException 
 	{
 		init();
 		return getNextTunings();
@@ -181,7 +181,7 @@ public class BestSequenceCalculator {
 		return groundEvidence;
 	}
 	
-	private void init()
+	private void init() throws IncompatibleEvidenceException
 	{
 		LikelihoodWeighting inferenceAlgorithm = getInferenceAlgorithm(probNet);
 		groundEvidence = getGroundEvidence(currentEvidence, tunableVariables, neutralStateIndex);
@@ -189,6 +189,8 @@ public class BestSequenceCalculator {
 		inferenceAlgorithm.setPostResolutionEvidence(groundEvidence.getFindings());
 		try {
 			groundUtility = inferenceAlgorithm.getProbsAndUtilities().get(utilityVariable).values[0];
+		} catch (IncompatibleEvidenceException e) {
+			throw e;
 		} catch (Exception e) {
 			e.printStackTrace();
 		} 				
