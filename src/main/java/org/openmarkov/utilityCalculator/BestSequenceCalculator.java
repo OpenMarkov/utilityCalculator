@@ -26,6 +26,7 @@ public class BestSequenceCalculator {
 	private ArrayList<Variable> tunableVariables;
 	private Variable utilityVariable;
 	private double groundUtility;
+
 	private EvidenceCase currentEvidence;
 	private EvidenceCase groundEvidence;
 	private LikelihoodWeighting inferenceAlgorithm = null;
@@ -40,6 +41,9 @@ public class BestSequenceCalculator {
 		this.utilityVariable = utilityVariable;
 		this.currentEvidence = currentEvidence;
 		this.neutralStateIndex = neutralStateIndex;
+		this.groundUtility = Double.NEGATIVE_INFINITY;
+		
+		init();
 	}
 
 	public LikelihoodWeighting getInferenceAlgorithm(ProbNet probNet) 
@@ -58,13 +62,13 @@ public class BestSequenceCalculator {
 
 	public Tuning getBestTuning() 
 	{
-		restart();
+		init();
 		return getNextTuning();
 	}
 	
 	public List<Tuning> getBestTunings() 
 	{
-		restart();
+		init();
 		return getNextTunings();
 	}
 	
@@ -130,6 +134,13 @@ public class BestSequenceCalculator {
 			}
 			tunableVariables.remove(tuning.getVariable());
 		}
+	}
+	
+	/**
+	 * @return the groundUtility
+	 */
+	public double getGroundUtility() {
+		return groundUtility;
 	}	
 	
 	private EvidenceCase getGroundEvidence(EvidenceCase currentEvidence,
@@ -170,11 +181,11 @@ public class BestSequenceCalculator {
 		return groundEvidence;
 	}
 	
-	private void restart()
+	private void init()
 	{
 		LikelihoodWeighting inferenceAlgorithm = getInferenceAlgorithm(probNet);
 		groundEvidence = getGroundEvidence(currentEvidence, tunableVariables, neutralStateIndex);
-		groundUtility = 0.0;
+		groundUtility = Double.NEGATIVE_INFINITY;
 		inferenceAlgorithm.setPostResolutionEvidence(groundEvidence.getFindings());
 		try {
 			groundUtility = inferenceAlgorithm.getProbsAndUtilities().get(utilityVariable).values[0];
