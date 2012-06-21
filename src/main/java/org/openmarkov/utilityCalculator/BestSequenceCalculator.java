@@ -6,6 +6,7 @@
 
 package org.openmarkov.utilityCalculator;
 
+import java.awt.Cursor;
 import java.util.Collections;
 import java.util.List;
 import java.util.ArrayList;
@@ -115,6 +116,19 @@ public class BestSequenceCalculator {
 		}
 		Collections.sort(tuningList);
 		return tuningList;
+	}
+	
+	public List<Tuning> getBestSequence() throws IncompatibleEvidenceException
+	{
+		List<Tuning> bestSequence = new ArrayList<Tuning>();
+
+		Tuning bestTuning = getBestTuning();
+		do
+		{
+			bestSequence.add(bestTuning);
+			bestTuning = getNextTuning();
+		}while(bestTuning != null);			
+		return bestSequence;		
 	}
 	
 	public void applyTuning(Tuning tuning) {
