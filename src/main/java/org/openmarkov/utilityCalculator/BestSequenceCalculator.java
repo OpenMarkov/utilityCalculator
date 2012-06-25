@@ -6,18 +6,23 @@
 
 package org.openmarkov.utilityCalculator;
 
-import java.awt.Cursor;
-import java.util.Collections;
-import java.util.List;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
 
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.InvalidStateException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
+import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.Finding;
 import org.openmarkov.core.model.network.ProbNet;
+import org.openmarkov.core.model.network.ProbNode;
+import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
+import org.openmarkov.core.model.network.potential.operation.LinkRestrictionPotentialOperations;
 import org.openmarkov.inference.likelihoodWeighting.LikelihoodWeighting;
 
 public class BestSequenceCalculator {
@@ -25,6 +30,7 @@ public class BestSequenceCalculator {
 
 	private ProbNet probNet;
 	private ArrayList<Variable> tunableVariables;
+	private HashMap<Variable, ArrayList<Link>> linkRestrictions;
 	private Variable utilityVariable;
 	private double groundUtility;
 
@@ -38,7 +44,13 @@ public class BestSequenceCalculator {
 			EvidenceCase currentEvidence, int neutralStateIndex) throws IncompatibleEvidenceException
 	{
 		this.probNet = probNet;
-		this.tunableVariables = tunableVariables;
+		this.tunableVariables = LikelihoodWeighting.sortTopologically(probNet, tunableVariables);
+		linkRestrictions = new HashMap<Variable, ArrayList<Link>>();
+		for(Variable variable: tunableVariables)
+		{
+			linkRestrictions.put(variable, LinkRestrictionPotentialOperations.getParentLinksWithRestriction(probNet.getProbNode(variable)));
+		}
+		
 		this.utilityVariable = utilityVariable;
 		this.currentEvidence = currentEvidence;
 		this.neutralStateIndex = neutralStateIndex;
@@ -92,25 +104,27 @@ public class BestSequenceCalculator {
 			for (int i = 0; i < variableToTest.getNumStates(); ++i) {
 				if (i != neutralStateIndex) {
 					EvidenceCase evidence = new EvidenceCase(groundEvidence);
-					double utility = Double.NEGATIVE_INFINITY;
-					try {
+					if(!hasRestriction(evidence, variableToTest,  linkRestrictions.get(variableToTest), i))
+					{
+						double utility = Double.NEGATIVE_INFINITY;
 						try {
-							evidence.changeFinding(new Finding(variableToTest, i));
-						} catch (InvalidStateException e) {
-							// Not going to happen
+							try {
+								evidence.changeFinding(new Finding(variableToTest, i));
+							} catch (InvalidStateException e) {
+								// Not going to happen
+							}
+							inferenceAlgorithm.setPostResolutionEvidence(evidence);
+							try {
+								utility = inferenceAlgorithm.getProbsAndUtilities()
+										.get(utilityVariable).values[0];
+							} catch (Exception e) {
+								e.printStackTrace();
+							}
+						} catch (IncompatibleEvidenceException e) {
+							utility = Double.NEGATIVE_INFINITY;
 						}
-						inferenceAlgorithm.setPostResolutionEvidence(evidence
-								.getFindings());
-						try {
-							utility = inferenceAlgorithm.getProbsAndUtilities()
-									.get(utilityVariable).values[0];
-						} catch (Exception e) {
-							e.printStackTrace();
-						}
-					} catch (IncompatibleEvidenceException e) {
-						utility = Double.NEGATIVE_INFINITY;
+						tuningList.add(new Tuning(utility - groundUtility, variableToTest, variableToTest.getStateName(i)));
 					}
-					tuningList.add(new Tuning(utility - groundUtility, variableToTest, variableToTest.getStateName(i)));
 				}
 			}
 		}
@@ -200,13 +214,28 @@ public class BestSequenceCalculator {
 		LikelihoodWeighting inferenceAlgorithm = getInferenceAlgorithm(probNet);
 		groundEvidence = getGroundEvidence(currentEvidence, tunableVariables, neutralStateIndex);
 		groundUtility = Double.NEGATIVE_INFINITY;
-		inferenceAlgorithm.setPostResolutionEvidence(groundEvidence.getFindings());
+		inferenceAlgorithm.setPostResolutionEvidence(groundEvidence);
 		try {
 			groundUtility = inferenceAlgorithm.getProbsAndUtilities().get(utilityVariable).values[0];
 		} catch (IncompatibleEvidenceException e) {
 			throw e;
 		} catch (Exception e) {
 			e.printStackTrace();
-		} 				
+		}
 	}	
+	
+	private boolean hasRestriction(EvidenceCase evidence, Variable variable,  List<Link> links, int nodeStateIndex) {
+		State destState = variable.getStates()[nodeStateIndex];
+		for (Link link : links) {
+			Variable sourceVar = ((ProbNode) link.getNode1().getObject()).getVariable();
+			if(evidence.contains(sourceVar))
+			{
+				if (link.areCompatible(sourceVar.getStates()[evidence.getState(sourceVar)], destState) == 0) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+	
 }

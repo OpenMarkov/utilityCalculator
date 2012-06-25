@@ -88,7 +88,7 @@ public class UtilityCalculator {
 									e.printStackTrace();
 								}					
 							}
-							inferenceAlgorithm.setPostResolutionEvidence(evidence.getFindings());
+							inferenceAlgorithm.setPostResolutionEvidence(evidence);
 							try {
 								utility = inferenceAlgorithm.getProbsAndUtilities().get(utilityVariable).values[0];
 							} catch (Exception e) {
@@ -148,7 +148,7 @@ public class UtilityCalculator {
 								e.printStackTrace();
 							}
 						}
-						inferenceAlgorithm.setPostResolutionEvidence(evidence.getFindings());
+						inferenceAlgorithm.setPostResolutionEvidence(evidence);
 						try {
 							probsAndUtilities = inferenceAlgorithm.getProbsAndUtilities();
 						} catch (Exception e) {
