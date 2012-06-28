@@ -124,6 +124,13 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog {
 			currentEvidence = MainPanel.getUniqueInstance().getMainPanelListenerAssistant()
 					.getCurrentNetworkPanel().getEditorPanel().getCurrentEvidenceCase();
 			
+			try {
+				currentEvidence.fuse(MainPanel.getUniqueInstance().getMainPanelListenerAssistant()
+						.getCurrentNetworkPanel().getEditorPanel().getPreResolutionEvidence(), true);
+			} catch (IncompatibleEvidenceException e1) {
+				e1.printStackTrace();
+			}
+			
 			utilityVariableComboBox.removeAllItems();
 			for(ProbNode probNode: net.getProbNodes())
 			{
