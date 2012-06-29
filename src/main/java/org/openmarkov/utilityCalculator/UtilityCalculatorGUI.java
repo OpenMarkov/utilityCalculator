@@ -605,10 +605,13 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog {
 			DefaultTableModel tableModel = (DefaultTableModel)tuningSequenceTable.getModel();
      	    DecimalFormat df = new DecimalFormat("#.##");
 			
-			for(Tuning bestTuning : chunks)
+			for(Tuning tuning : chunks)
 			{
-				Object[] row = new Object[] {bestTuning.getVariable().getName(), bestTuning.getState(), df.format(bestTuning.getUtility())};
-				tableModel.addRow(row);
+				if(tuning != null)
+				{
+					Object[] row = new Object[] {tuning.getVariable().getName(), tuning.getState(), df.format(tuning.getUtility())};
+					tableModel.addRow(row);
+				}
 			}
 			lblTotalUtility.setText(df.format(bestSequenceCalculator.getGroundUtility()));			
 		}
