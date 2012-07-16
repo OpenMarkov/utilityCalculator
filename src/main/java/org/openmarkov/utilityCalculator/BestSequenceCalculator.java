@@ -68,7 +68,7 @@ public class BestSequenceCalculator {
 			} catch (NotEvaluableNetworkException e1) {
 				e1.printStackTrace();
 			}
-			inferenceAlgorithm.setSampleSize(2000);			
+			inferenceAlgorithm.setSampleSize(10000);			
 		}
 		return inferenceAlgorithm;
 	}
