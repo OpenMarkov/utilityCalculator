@@ -152,12 +152,7 @@ public class BestSequenceCalculator {
 			try {
 				groundEvidence.changeFinding(new Finding(tuning.getVariable(),
 						tuning.getVariable().getStateIndex(tuning.getState())));
-			} catch (InvalidStateException e) {
-				// Not going to happen
-				e.printStackTrace();
-			} catch (IncompatibleEvidenceException e) {
-				// Not going to happen
-				e.printStackTrace();
+			} catch (InvalidStateException | IncompatibleEvidenceException notGoingToHappen) {
 			}
 			tunableVariables.remove(tuning.getVariable());
 		}

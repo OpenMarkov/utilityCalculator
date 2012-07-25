@@ -7,6 +7,7 @@
 package org.openmarkov.utilityCalculator;
 
 import java.awt.Cursor;
+import java.awt.event.ActionEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.io.IOException;
@@ -30,6 +31,7 @@ import org.openmarkov.core.exception.CanNotDoEditException;
 import org.openmarkov.core.exception.ConstraintViolationException;
 import org.openmarkov.core.exception.DoEditException;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
+import org.openmarkov.core.exception.InvalidStateException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEnoughMemoryException;
 import org.openmarkov.core.exception.ProbNodeNotFoundException;
@@ -41,6 +43,7 @@ import org.openmarkov.core.gui.localize.StringResourceLoader;
 import org.openmarkov.core.gui.plugin.ToolPlugin;
 import org.openmarkov.core.gui.window.MainPanel;
 import org.openmarkov.core.model.network.EvidenceCase;
+import org.openmarkov.core.model.network.Finding;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.ProbNode;
@@ -173,229 +176,289 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog
     // <editor-fold defaultstate="collapsed"
     // <editor-fold defaultstate="collapsed"
     // <editor-fold defaultstate="collapsed"
-    // desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents ()
-    {
-        searchTypeButtonGroup = new javax.swing.ButtonGroup ();
-        jPanel5 = new javax.swing.JPanel ();
-        runButton = new javax.swing.JButton ();
-        closeButton = new javax.swing.JButton ();
-        saveReportButton = new javax.swing.JButton ();
-        jPanel1 = new javax.swing.JPanel ();
-        utilityVariableComboBox = new javax.swing.JComboBox ();
-        jPanel3 = new javax.swing.JPanel ();
-        automaticSearchRadioButton = new javax.swing.JRadioButton ();
-        steppedSearchRadioButton = new javax.swing.JRadioButton ();
-        jPanel4 = new javax.swing.JPanel ();
-        jScrollPane2 = new javax.swing.JScrollPane ();
-        tuningSequenceTable = new javax.swing.JTable ();
-        jLabel1 = new javax.swing.JLabel ();
-        lblTotalUtility = new javax.swing.JLabel ();
-        jPanel6 = new javax.swing.JPanel ();
-        jScrollPane3 = new javax.swing.JScrollPane ();
-        nextTuningTable = new javax.swing.JTable ();
-        jPanel7 = new javax.swing.JPanel ();
-        utilityPenaltySpinner = new javax.swing.JSpinner ();
-        setDefaultCloseOperation (javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
-        setTitle ("OpenMarkov - Utility Calculator");
-        setPreferredSize (new java.awt.Dimension (465, 560));
-        runButton.setText ("Run");
-        runButton.addActionListener (new java.awt.event.ActionListener ()
-            {
-                public void actionPerformed (java.awt.event.ActionEvent evt)
-                {
-                    runButtonActionPerformed (evt);
-                }
-            });
-        closeButton.setText ("Close");
-        closeButton.setPreferredSize (new java.awt.Dimension (99, 23));
-        closeButton.addActionListener (new java.awt.event.ActionListener ()
-            {
-                public void actionPerformed (java.awt.event.ActionEvent evt)
-                {
-                    closeButtonActionPerformed (evt);
-                }
-            });
-        saveReportButton.setEnabled (false);
-        saveReportButton.setLabel ("Save Report");
-        saveReportButton.addActionListener (new java.awt.event.ActionListener ()
-            {
-                public void actionPerformed (java.awt.event.ActionEvent evt)
-                {
-                    saveReportButtonActionPerformed (evt);
-                }
-            });
-        org.jdesktop.layout.GroupLayout jPanel5Layout = new org.jdesktop.layout.GroupLayout (
-                                                                                             jPanel5);
-        jPanel5.setLayout (jPanel5Layout);
-        jPanel5Layout.setHorizontalGroup (jPanel5Layout.createParallelGroup (org.jdesktop.layout.GroupLayout.LEADING).add (jPanel5Layout.createSequentialGroup ().add (79,
-                                                                                                                                                                       79,
-                                                                                                                                                                       79).add (runButton).addPreferredGap (org.jdesktop.layout.LayoutStyle.UNRELATED).add (saveReportButton).addPreferredGap (org.jdesktop.layout.LayoutStyle.UNRELATED).add (closeButton,
-                                                                                                                                                                                                                                                                                                                                               org.jdesktop.layout.GroupLayout.PREFERRED_SIZE,
-                                                                                                                                                                                                                                                                                                                                               90,
-                                                                                                                                                                                                                                                                                                                                               org.jdesktop.layout.GroupLayout.PREFERRED_SIZE).addContainerGap (org.jdesktop.layout.GroupLayout.DEFAULT_SIZE,
-                                                                                                                                                                                                                                                                                                                                                                                                                Short.MAX_VALUE)));
-        jPanel5Layout.linkSize (new java.awt.Component[] {closeButton, runButton},
-                                org.jdesktop.layout.GroupLayout.HORIZONTAL);
-        jPanel5Layout.setVerticalGroup (jPanel5Layout.createParallelGroup (org.jdesktop.layout.GroupLayout.LEADING).add (org.jdesktop.layout.GroupLayout.TRAILING,
-                                                                                                                         jPanel5Layout.createSequentialGroup ().addContainerGap (org.jdesktop.layout.GroupLayout.DEFAULT_SIZE,
-                                                                                                                                                                                 Short.MAX_VALUE).add (jPanel5Layout.createParallelGroup (org.jdesktop.layout.GroupLayout.BASELINE).add (runButton).add (closeButton,
-                                                                                                                                                                                                                                                                                                         org.jdesktop.layout.GroupLayout.PREFERRED_SIZE,
-                                                                                                                                                                                                                                                                                                         org.jdesktop.layout.GroupLayout.DEFAULT_SIZE,
-                                                                                                                                                                                                                                                                                                         org.jdesktop.layout.GroupLayout.PREFERRED_SIZE).add (saveReportButton)).addContainerGap ()));
-        jPanel1.setBorder (javax.swing.BorderFactory.createTitledBorder ("Utility variable"));
-        utilityVariableComboBox.setModel (new javax.swing.DefaultComboBoxModel (new String[] {
-                "Item 1", "Item 2", "Item 3", "Item 4"}));
-        org.jdesktop.layout.GroupLayout jPanel1Layout = new org.jdesktop.layout.GroupLayout (
-                                                                                             jPanel1);
-        jPanel1.setLayout (jPanel1Layout);
-        jPanel1Layout.setHorizontalGroup (jPanel1Layout.createParallelGroup (org.jdesktop.layout.GroupLayout.LEADING).add (jPanel1Layout.createSequentialGroup ().addContainerGap ().add (utilityVariableComboBox,
-                                                                                                                                                                                          org.jdesktop.layout.GroupLayout.PREFERRED_SIZE,
-                                                                                                                                                                                          162,
-                                                                                                                                                                                          org.jdesktop.layout.GroupLayout.PREFERRED_SIZE).addContainerGap (org.jdesktop.layout.GroupLayout.DEFAULT_SIZE,
-                                                                                                                                                                                                                                                           Short.MAX_VALUE)));
-        jPanel1Layout.setVerticalGroup (jPanel1Layout.createParallelGroup (org.jdesktop.layout.GroupLayout.LEADING).add (org.jdesktop.layout.GroupLayout.TRAILING,
-                                                                                                                         jPanel1Layout.createSequentialGroup ().add (0,
-                                                                                                                                                                     0,
-                                                                                                                                                                     Short.MAX_VALUE).add (utilityVariableComboBox,
-                                                                                                                                                                                           org.jdesktop.layout.GroupLayout.PREFERRED_SIZE,
-                                                                                                                                                                                           org.jdesktop.layout.GroupLayout.DEFAULT_SIZE,
-                                                                                                                                                                                           org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)));
-        jPanel3.setBorder (javax.swing.BorderFactory.createTitledBorder ("Search type"));
-        searchTypeButtonGroup.add (automaticSearchRadioButton);
-        automaticSearchRadioButton.setSelected (true);
-        automaticSearchRadioButton.setText ("Automatic");
-        searchTypeButtonGroup.add (steppedSearchRadioButton);
-        steppedSearchRadioButton.setLabel ("Step-by-step");
-        org.jdesktop.layout.GroupLayout jPanel3Layout = new org.jdesktop.layout.GroupLayout (
-                                                                                             jPanel3);
-        jPanel3.setLayout (jPanel3Layout);
-        jPanel3Layout.setHorizontalGroup (jPanel3Layout.createParallelGroup (org.jdesktop.layout.GroupLayout.LEADING).add (jPanel3Layout.createSequentialGroup ().addContainerGap ().add (automaticSearchRadioButton).add (18,
-                                                                                                                                                                                                                           18,
-                                                                                                                                                                                                                           18).add (steppedSearchRadioButton).addContainerGap (15,
-                                                                                                                                                                                                                                                                               Short.MAX_VALUE)));
-        jPanel3Layout.setVerticalGroup (jPanel3Layout.createParallelGroup (org.jdesktop.layout.GroupLayout.LEADING).add (jPanel3Layout.createParallelGroup (org.jdesktop.layout.GroupLayout.BASELINE).add (automaticSearchRadioButton).add (steppedSearchRadioButton)));
-        steppedSearchRadioButton.getAccessibleContext ().setAccessibleName ("SetByStep");
-        jPanel4.setBorder (javax.swing.BorderFactory.createTitledBorder ("Tuning sequence"));
-        tuningSequenceTable.setModel (new javax.swing.table.DefaultTableModel (new Object[][] {
-                {null, null, null, null}, {null, null, null, null}, {null, null, null, null},
-                {null, null, null, null}},
-                                                                               new String[] {
-                                                                                       "Title 1",
-                                                                                       "Title 2",
-                                                                                       "Title 3",
-                                                                                       "Title 4"}));
-        jScrollPane2.setViewportView (tuningSequenceTable);
-        jLabel1.setText ("Total utility:");
-        org.jdesktop.layout.GroupLayout jPanel4Layout = new org.jdesktop.layout.GroupLayout (
-                                                                                             jPanel4);
-        jPanel4.setLayout (jPanel4Layout);
-        jPanel4Layout.setHorizontalGroup (jPanel4Layout.createParallelGroup (org.jdesktop.layout.GroupLayout.LEADING).add (jPanel4Layout.createSequentialGroup ().addContainerGap ().add (jPanel4Layout.createParallelGroup (org.jdesktop.layout.GroupLayout.LEADING).add (jScrollPane2,
-                                                                                                                                                                                                                                                                           org.jdesktop.layout.GroupLayout.PREFERRED_SIZE,
-                                                                                                                                                                                                                                                                           413,
-                                                                                                                                                                                                                                                                           org.jdesktop.layout.GroupLayout.PREFERRED_SIZE).add (jPanel4Layout.createSequentialGroup ().add (jLabel1).addPreferredGap (org.jdesktop.layout.LayoutStyle.RELATED).add (lblTotalUtility))).addContainerGap (org.jdesktop.layout.GroupLayout.DEFAULT_SIZE,
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        Short.MAX_VALUE)));
-        jPanel4Layout.setVerticalGroup (jPanel4Layout.createParallelGroup (org.jdesktop.layout.GroupLayout.LEADING).add (jPanel4Layout.createSequentialGroup ().add (jScrollPane2,
-                                                                                                                                                                     org.jdesktop.layout.GroupLayout.PREFERRED_SIZE,
-                                                                                                                                                                     128,
-                                                                                                                                                                     org.jdesktop.layout.GroupLayout.PREFERRED_SIZE).addPreferredGap (org.jdesktop.layout.LayoutStyle.UNRELATED).add (jPanel4Layout.createParallelGroup (org.jdesktop.layout.GroupLayout.BASELINE).add (jLabel1).add (lblTotalUtility)).add (0,
-                                                                                                                                                                                                                                                                                                                                                                                                             11,
-                                                                                                                                                                                                                                                                                                                                                                                                             Short.MAX_VALUE)));
-        jPanel6.setBorder (javax.swing.BorderFactory.createTitledBorder ("Next tuning"));
-        nextTuningTable.setModel (new javax.swing.table.DefaultTableModel (new Object[][] {
-                {null, null, null, null}, {null, null, null, null}, {null, null, null, null},
-                {null, null, null, null}},
-                                                                           new String[] {"Title 1",
-                                                                                   "Title 2",
-                                                                                   "Title 3",
-                                                                                   "Title 4"}));
-        jScrollPane3.setViewportView (nextTuningTable);
-        org.jdesktop.layout.GroupLayout jPanel6Layout = new org.jdesktop.layout.GroupLayout (
-                                                                                             jPanel6);
-        jPanel6.setLayout (jPanel6Layout);
-        jPanel6Layout.setHorizontalGroup (jPanel6Layout.createParallelGroup (org.jdesktop.layout.GroupLayout.LEADING).add (jPanel6Layout.createSequentialGroup ().addContainerGap (org.jdesktop.layout.GroupLayout.DEFAULT_SIZE,
-                                                                                                                                                                                   Short.MAX_VALUE).add (jScrollPane3,
-                                                                                                                                                                                                         org.jdesktop.layout.GroupLayout.PREFERRED_SIZE,
-                                                                                                                                                                                                         413,
-                                                                                                                                                                                                         org.jdesktop.layout.GroupLayout.PREFERRED_SIZE).addContainerGap ()));
-        jPanel6Layout.setVerticalGroup (jPanel6Layout.createParallelGroup (org.jdesktop.layout.GroupLayout.LEADING).add (jScrollPane3,
-                                                                                                                         org.jdesktop.layout.GroupLayout.PREFERRED_SIZE,
-                                                                                                                         128,
-                                                                                                                         org.jdesktop.layout.GroupLayout.PREFERRED_SIZE));
-        jPanel7.setBorder (javax.swing.BorderFactory.createTitledBorder ("Unobserved parent utility penalty"));
-        org.jdesktop.layout.GroupLayout jPanel7Layout = new org.jdesktop.layout.GroupLayout (
-                                                                                             jPanel7);
-        jPanel7.setLayout (jPanel7Layout);
-        jPanel7Layout.setHorizontalGroup (jPanel7Layout.createParallelGroup (org.jdesktop.layout.GroupLayout.LEADING).add (org.jdesktop.layout.GroupLayout.TRAILING,
-                                                                                                                           jPanel7Layout.createSequentialGroup ().addContainerGap (147,
-                                                                                                                                                                                   Short.MAX_VALUE).add (utilityPenaltySpinner,
-                                                                                                                                                                                                         org.jdesktop.layout.GroupLayout.PREFERRED_SIZE,
-                                                                                                                                                                                                         54,
-                                                                                                                                                                                                         org.jdesktop.layout.GroupLayout.PREFERRED_SIZE).addContainerGap ()));
-        jPanel7Layout.setVerticalGroup (jPanel7Layout.createParallelGroup (org.jdesktop.layout.GroupLayout.LEADING).add (org.jdesktop.layout.GroupLayout.TRAILING,
-                                                                                                                         jPanel7Layout.createSequentialGroup ().add (0,
-                                                                                                                                                                     3,
-                                                                                                                                                                     Short.MAX_VALUE).add (utilityPenaltySpinner,
-                                                                                                                                                                                           org.jdesktop.layout.GroupLayout.PREFERRED_SIZE,
-                                                                                                                                                                                           org.jdesktop.layout.GroupLayout.DEFAULT_SIZE,
-                                                                                                                                                                                           org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)));
-        org.jdesktop.layout.GroupLayout layout = new org.jdesktop.layout.GroupLayout (
-                                                                                      getContentPane ());
-        getContentPane ().setLayout (layout);
-        layout.setHorizontalGroup (layout.createParallelGroup (org.jdesktop.layout.GroupLayout.LEADING).add (layout.createSequentialGroup ().addContainerGap ().add (layout.createParallelGroup (org.jdesktop.layout.GroupLayout.LEADING).add (org.jdesktop.layout.GroupLayout.TRAILING,
-                                                                                                                                                                                                                                               jPanel5,
-                                                                                                                                                                                                                                               org.jdesktop.layout.GroupLayout.DEFAULT_SIZE,
-                                                                                                                                                                                                                                               org.jdesktop.layout.GroupLayout.DEFAULT_SIZE,
-                                                                                                                                                                                                                                               Short.MAX_VALUE).add (org.jdesktop.layout.GroupLayout.TRAILING,
-                                                                                                                                                                                                                                                                     layout.createSequentialGroup ().add (0,
-                                                                                                                                                                                                                                                                                                          0,
-                                                                                                                                                                                                                                                                                                          Short.MAX_VALUE).add (jPanel4,
-                                                                                                                                                                                                                                                                                                                                org.jdesktop.layout.GroupLayout.PREFERRED_SIZE,
-                                                                                                                                                                                                                                                                                                                                org.jdesktop.layout.GroupLayout.DEFAULT_SIZE,
-                                                                                                                                                                                                                                                                                                                                org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)).add (jPanel1,
-                                                                                                                                                                                                                                                                                                                                                                                      org.jdesktop.layout.GroupLayout.DEFAULT_SIZE,
-                                                                                                                                                                                                                                                                                                                                                                                      org.jdesktop.layout.GroupLayout.DEFAULT_SIZE,
-                                                                                                                                                                                                                                                                                                                                                                                      Short.MAX_VALUE).add (layout.createSequentialGroup ().add (layout.createParallelGroup (org.jdesktop.layout.GroupLayout.LEADING).add (jPanel6,
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           org.jdesktop.layout.GroupLayout.PREFERRED_SIZE,
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           org.jdesktop.layout.GroupLayout.DEFAULT_SIZE,
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           org.jdesktop.layout.GroupLayout.PREFERRED_SIZE).add (layout.createSequentialGroup ().add (4,
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     4,
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     4).add (jPanel3,
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             org.jdesktop.layout.GroupLayout.PREFERRED_SIZE,
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             org.jdesktop.layout.GroupLayout.DEFAULT_SIZE,
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             org.jdesktop.layout.GroupLayout.PREFERRED_SIZE).addPreferredGap (org.jdesktop.layout.LayoutStyle.UNRELATED).add (jPanel7,
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              org.jdesktop.layout.GroupLayout.PREFERRED_SIZE,
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              org.jdesktop.layout.GroupLayout.DEFAULT_SIZE,
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              org.jdesktop.layout.GroupLayout.PREFERRED_SIZE))).add (0,
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     0,
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     Short.MAX_VALUE))).addContainerGap ()));
-        layout.setVerticalGroup (layout.createParallelGroup (org.jdesktop.layout.GroupLayout.LEADING).add (org.jdesktop.layout.GroupLayout.TRAILING,
-                                                                                                           layout.createSequentialGroup ().addContainerGap ().add (jPanel1,
-                                                                                                                                                                   org.jdesktop.layout.GroupLayout.PREFERRED_SIZE,
-                                                                                                                                                                   org.jdesktop.layout.GroupLayout.DEFAULT_SIZE,
-                                                                                                                                                                   org.jdesktop.layout.GroupLayout.PREFERRED_SIZE).addPreferredGap (org.jdesktop.layout.LayoutStyle.RELATED).add (layout.createParallelGroup (org.jdesktop.layout.GroupLayout.LEADING,
-                                                                                                                                                                                                                                                                                                              false).add (jPanel3,
-                                                                                                                                                                                                                                                                                                                          org.jdesktop.layout.GroupLayout.DEFAULT_SIZE,
-                                                                                                                                                                                                                                                                                                                          org.jdesktop.layout.GroupLayout.DEFAULT_SIZE,
-                                                                                                                                                                                                                                                                                                                          Short.MAX_VALUE).add (jPanel7,
-                                                                                                                                                                                                                                                                                                                                                org.jdesktop.layout.GroupLayout.PREFERRED_SIZE,
-                                                                                                                                                                                                                                                                                                                                                org.jdesktop.layout.GroupLayout.DEFAULT_SIZE,
-                                                                                                                                                                                                                                                                                                                                                org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)).addPreferredGap (org.jdesktop.layout.LayoutStyle.RELATED).add (jPanel4,
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                org.jdesktop.layout.GroupLayout.PREFERRED_SIZE,
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                org.jdesktop.layout.GroupLayout.DEFAULT_SIZE,
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                org.jdesktop.layout.GroupLayout.PREFERRED_SIZE).add (11,
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     11,
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     11).add (jPanel6,
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              org.jdesktop.layout.GroupLayout.PREFERRED_SIZE,
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              org.jdesktop.layout.GroupLayout.DEFAULT_SIZE,
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              org.jdesktop.layout.GroupLayout.PREFERRED_SIZE).addPreferredGap (org.jdesktop.layout.LayoutStyle.RELATED).add (jPanel5,
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             org.jdesktop.layout.GroupLayout.PREFERRED_SIZE,
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             org.jdesktop.layout.GroupLayout.DEFAULT_SIZE,
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             org.jdesktop.layout.GroupLayout.PREFERRED_SIZE).addContainerGap (158,
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              Short.MAX_VALUE)));
-        pack ();
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        searchTypeButtonGroup = new javax.swing.ButtonGroup();
+        jPanel5 = new javax.swing.JPanel();
+        runButton = new javax.swing.JButton();
+        closeButton = new javax.swing.JButton();
+        saveReportButton = new javax.swing.JButton();
+        applyTuningSequenceButton = new javax.swing.JButton();
+        jPanel1 = new javax.swing.JPanel();
+        utilityVariableComboBox = new javax.swing.JComboBox();
+        jPanel3 = new javax.swing.JPanel();
+        automaticSearchRadioButton = new javax.swing.JRadioButton();
+        steppedSearchRadioButton = new javax.swing.JRadioButton();
+        jPanel4 = new javax.swing.JPanel();
+        jScrollPane2 = new javax.swing.JScrollPane();
+        tuningSequenceTable = new javax.swing.JTable();
+        jLabel1 = new javax.swing.JLabel();
+        lblTotalUtility = new javax.swing.JLabel();
+        jPanel6 = new javax.swing.JPanel();
+        jScrollPane3 = new javax.swing.JScrollPane();
+        nextTuningTable = new javax.swing.JTable();
+        jPanel7 = new javax.swing.JPanel();
+        utilityPenaltySpinner = new javax.swing.JSpinner();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        setTitle("OpenMarkov - Utility Calculator");
+        setPreferredSize(new java.awt.Dimension(480, 560));
+
+        runButton.setText("Run");
+        runButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                runButtonActionPerformed(evt);
+            }
+        });
+
+        closeButton.setText("Close");
+        closeButton.setPreferredSize(new java.awt.Dimension(99, 23));
+        closeButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                closeButtonActionPerformed(evt);
+            }
+        });
+
+        saveReportButton.setEnabled(false);
+        saveReportButton.setLabel("Save Report");
+        saveReportButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                saveReportButtonActionPerformed(evt);
+            }
+        });
+
+        applyTuningSequenceButton.setText("Apply Tuning Sequence");
+        applyTuningSequenceButton.setToolTipText("");
+        applyTuningSequenceButton.setEnabled(false);
+        applyTuningSequenceButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                applyTuningSequenceButtonActionPerformed(evt);
+            }
+        });
+
+        org.jdesktop.layout.GroupLayout jPanel5Layout = new org.jdesktop.layout.GroupLayout(jPanel5);
+        jPanel5.setLayout(jPanel5Layout);
+        jPanel5Layout.setHorizontalGroup(
+            jPanel5Layout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
+            .add(jPanel5Layout.createSequentialGroup()
+                .addContainerGap()
+                .add(runButton)
+                .addPreferredGap(org.jdesktop.layout.LayoutStyle.RELATED)
+                .add(applyTuningSequenceButton)
+                .addPreferredGap(org.jdesktop.layout.LayoutStyle.RELATED)
+                .add(saveReportButton)
+                .addPreferredGap(org.jdesktop.layout.LayoutStyle.RELATED)
+                .add(closeButton, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, 90, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(11, Short.MAX_VALUE))
+        );
+
+        jPanel5Layout.linkSize(new java.awt.Component[] {closeButton, runButton}, org.jdesktop.layout.GroupLayout.HORIZONTAL);
+
+        jPanel5Layout.setVerticalGroup(
+            jPanel5Layout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
+            .add(org.jdesktop.layout.GroupLayout.TRAILING, jPanel5Layout.createSequentialGroup()
+                .addContainerGap(org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .add(jPanel5Layout.createParallelGroup(org.jdesktop.layout.GroupLayout.BASELINE)
+                    .add(runButton)
+                    .add(closeButton, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
+                    .add(saveReportButton)
+                    .add(applyTuningSequenceButton))
+                .addContainerGap())
+        );
+
+        jPanel1.setBorder(javax.swing.BorderFactory.createTitledBorder("Utility variable"));
+
+        utilityVariableComboBox.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+
+        org.jdesktop.layout.GroupLayout jPanel1Layout = new org.jdesktop.layout.GroupLayout(jPanel1);
+        jPanel1.setLayout(jPanel1Layout);
+        jPanel1Layout.setHorizontalGroup(
+            jPanel1Layout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
+            .add(jPanel1Layout.createSequentialGroup()
+                .addContainerGap()
+                .add(utilityVariableComboBox, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, 162, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+        jPanel1Layout.setVerticalGroup(
+            jPanel1Layout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
+            .add(org.jdesktop.layout.GroupLayout.TRAILING, jPanel1Layout.createSequentialGroup()
+                .add(0, 0, Short.MAX_VALUE)
+                .add(utilityVariableComboBox, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE))
+        );
+
+        jPanel3.setBorder(javax.swing.BorderFactory.createTitledBorder("Search type"));
+
+        searchTypeButtonGroup.add(automaticSearchRadioButton);
+        automaticSearchRadioButton.setSelected(true);
+        automaticSearchRadioButton.setText("Automatic");
+
+        searchTypeButtonGroup.add(steppedSearchRadioButton);
+        steppedSearchRadioButton.setLabel("Step-by-step");
+
+        org.jdesktop.layout.GroupLayout jPanel3Layout = new org.jdesktop.layout.GroupLayout(jPanel3);
+        jPanel3.setLayout(jPanel3Layout);
+        jPanel3Layout.setHorizontalGroup(
+            jPanel3Layout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
+            .add(jPanel3Layout.createSequentialGroup()
+                .addContainerGap()
+                .add(automaticSearchRadioButton)
+                .add(18, 18, 18)
+                .add(steppedSearchRadioButton)
+                .addContainerGap(15, Short.MAX_VALUE))
+        );
+        jPanel3Layout.setVerticalGroup(
+            jPanel3Layout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
+            .add(jPanel3Layout.createParallelGroup(org.jdesktop.layout.GroupLayout.BASELINE)
+                .add(automaticSearchRadioButton)
+                .add(steppedSearchRadioButton))
+        );
+
+        steppedSearchRadioButton.getAccessibleContext().setAccessibleName("SetByStep");
+
+        jPanel4.setBorder(javax.swing.BorderFactory.createTitledBorder("Tuning sequence"));
+
+        tuningSequenceTable.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
+            }
+        ));
+        jScrollPane2.setViewportView(tuningSequenceTable);
+
+        jLabel1.setText("Total utility:");
+
+        org.jdesktop.layout.GroupLayout jPanel4Layout = new org.jdesktop.layout.GroupLayout(jPanel4);
+        jPanel4.setLayout(jPanel4Layout);
+        jPanel4Layout.setHorizontalGroup(
+            jPanel4Layout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
+            .add(jPanel4Layout.createSequentialGroup()
+                .addContainerGap()
+                .add(jPanel4Layout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
+                    .add(jScrollPane2, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, 413, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
+                    .add(jPanel4Layout.createSequentialGroup()
+                        .add(jLabel1)
+                        .addPreferredGap(org.jdesktop.layout.LayoutStyle.RELATED)
+                        .add(lblTotalUtility)))
+                .addContainerGap(org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+        jPanel4Layout.setVerticalGroup(
+            jPanel4Layout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
+            .add(jPanel4Layout.createSequentialGroup()
+                .add(jScrollPane2, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, 128, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(org.jdesktop.layout.LayoutStyle.UNRELATED)
+                .add(jPanel4Layout.createParallelGroup(org.jdesktop.layout.GroupLayout.BASELINE)
+                    .add(jLabel1)
+                    .add(lblTotalUtility))
+                .add(0, 11, Short.MAX_VALUE))
+        );
+
+        jPanel6.setBorder(javax.swing.BorderFactory.createTitledBorder("Next tuning"));
+
+        nextTuningTable.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
+            }
+        ));
+        jScrollPane3.setViewportView(nextTuningTable);
+
+        org.jdesktop.layout.GroupLayout jPanel6Layout = new org.jdesktop.layout.GroupLayout(jPanel6);
+        jPanel6.setLayout(jPanel6Layout);
+        jPanel6Layout.setHorizontalGroup(
+            jPanel6Layout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
+            .add(jPanel6Layout.createSequentialGroup()
+                .addContainerGap()
+                .add(jScrollPane3, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, 413, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+        jPanel6Layout.setVerticalGroup(
+            jPanel6Layout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
+            .add(org.jdesktop.layout.GroupLayout.TRAILING, jPanel6Layout.createSequentialGroup()
+                .add(0, 0, Short.MAX_VALUE)
+                .add(jScrollPane3, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, 128, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE))
+        );
+
+        jPanel7.setBorder(javax.swing.BorderFactory.createTitledBorder("Unobserved parent utility penalty"));
+
+        org.jdesktop.layout.GroupLayout jPanel7Layout = new org.jdesktop.layout.GroupLayout(jPanel7);
+        jPanel7.setLayout(jPanel7Layout);
+        jPanel7Layout.setHorizontalGroup(
+            jPanel7Layout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
+            .add(org.jdesktop.layout.GroupLayout.TRAILING, jPanel7Layout.createSequentialGroup()
+                .addContainerGap(147, Short.MAX_VALUE)
+                .add(utilityPenaltySpinner, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, 54, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap())
+        );
+        jPanel7Layout.setVerticalGroup(
+            jPanel7Layout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
+            .add(org.jdesktop.layout.GroupLayout.TRAILING, jPanel7Layout.createSequentialGroup()
+                .add(0, 3, Short.MAX_VALUE)
+                .add(utilityPenaltySpinner, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE))
+        );
+
+        org.jdesktop.layout.GroupLayout layout = new org.jdesktop.layout.GroupLayout(getContentPane());
+        getContentPane().setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
+            .add(layout.createSequentialGroup()
+                .addContainerGap()
+                .add(layout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING, false)
+                    .add(jPanel4, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
+                    .add(jPanel6, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .add(jPanel1, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .add(layout.createSequentialGroup()
+                        .add(4, 4, 4)
+                        .add(jPanel3, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(org.jdesktop.layout.LayoutStyle.UNRELATED)
+                        .add(jPanel7, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE))
+                    .add(jPanel5, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap(org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
+            .add(org.jdesktop.layout.GroupLayout.TRAILING, layout.createSequentialGroup()
+                .addContainerGap()
+                .add(jPanel1, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(org.jdesktop.layout.LayoutStyle.RELATED)
+                .add(layout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING, false)
+                    .add(jPanel3, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .add(jPanel7, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(org.jdesktop.layout.LayoutStyle.RELATED)
+                .add(jPanel4, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
+                .add(11, 11, 11)
+                .add(jPanel6, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(org.jdesktop.layout.LayoutStyle.RELATED)
+                .add(jPanel5, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(158, Short.MAX_VALUE))
+        );
+
+        pack();
     }// </editor-fold>//GEN-END:initComponents
 
+    private void applyTuningSequenceButtonActionPerformed (ActionEvent evt)
+    {
+        EvidenceCase evidenceCase = MainPanel.getUniqueInstance ().getMainPanelListenerAssistant ().getCurrentNetworkPanel ().getEditorPanel ().getCurrentEvidenceCase ();
+        for(Tuning nextTuning : bestSequence)
+        {
+            try {
+                evidenceCase.changeFinding(new Finding(nextTuning.getVariable(),
+                                                       nextTuning.getVariable().getStateIndex(nextTuning.getState())));
+            } catch (InvalidStateException | IncompatibleEvidenceException notGoingToHappen) {
+            }
+        }
+        this.setVisible (false);
+    }    
     private void saveReportButtonActionPerformed (java.awt.event.ActionEvent evt)
     {// GEN-FIRST:event_saveReportButtonActionPerformed
         reportFileChooser = new JFileChooser ();
@@ -525,26 +588,27 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog
         ((DefaultTableModel) nextTuningTable.getModel ()).setRowCount (0);
     }
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JRadioButton   automaticSearchRadioButton;
+    private javax.swing.JButton applyTuningSequenceButton;
+    private javax.swing.JRadioButton automaticSearchRadioButton;
     private static javax.swing.JButton closeButton;
-    private javax.swing.JLabel         jLabel1;
-    private javax.swing.JPanel         jPanel1;
-    private javax.swing.JPanel         jPanel3;
-    private javax.swing.JPanel         jPanel4;
-    private javax.swing.JPanel         jPanel5;
-    private javax.swing.JPanel         jPanel6;
-    private javax.swing.JPanel         jPanel7;
-    private javax.swing.JScrollPane    jScrollPane2;
-    private javax.swing.JScrollPane    jScrollPane3;
-    private javax.swing.JLabel         lblTotalUtility;
-    private javax.swing.JTable         nextTuningTable;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JPanel jPanel1;
+    private javax.swing.JPanel jPanel3;
+    private javax.swing.JPanel jPanel4;
+    private javax.swing.JPanel jPanel5;
+    private javax.swing.JPanel jPanel6;
+    private javax.swing.JPanel jPanel7;
+    private javax.swing.JScrollPane jScrollPane2;
+    private javax.swing.JScrollPane jScrollPane3;
+    private javax.swing.JLabel lblTotalUtility;
+    private javax.swing.JTable nextTuningTable;
     private static javax.swing.JButton runButton;
-    private javax.swing.JButton        saveReportButton;
-    private javax.swing.ButtonGroup    searchTypeButtonGroup;
-    private javax.swing.JRadioButton   steppedSearchRadioButton;
-    private javax.swing.JTable         tuningSequenceTable;
-    private javax.swing.JSpinner       utilityPenaltySpinner;
-    private javax.swing.JComboBox      utilityVariableComboBox;
+    private javax.swing.JButton saveReportButton;
+    private javax.swing.ButtonGroup searchTypeButtonGroup;
+    private javax.swing.JRadioButton steppedSearchRadioButton;
+    private javax.swing.JTable tuningSequenceTable;
+    private javax.swing.JSpinner utilityPenaltySpinner;
+    private javax.swing.JComboBox utilityVariableComboBox;
     // End of variables declaration//GEN-END:variables
     private class TuningTableModel extends DefaultTableModel
     {
@@ -580,6 +644,7 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog
             runButton.setEnabled (false);
             closeButton.setEnabled (false);
             saveReportButton.setEnabled (false);
+            applyTuningSequenceButton.setEnabled (false);
             setCursor (Cursor.getPredefinedCursor (Cursor.WAIT_CURSOR));
             Tuning bestTuning = bestSequenceCalculator.getBestTuning ();
             do
@@ -599,6 +664,7 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog
             runButton.setEnabled (true);
             saveReportButton.setEnabled (true);
             closeButton.setEnabled (true);
+            applyTuningSequenceButton.setEnabled (true);
             try
             {
                 bestSequence = get ();
