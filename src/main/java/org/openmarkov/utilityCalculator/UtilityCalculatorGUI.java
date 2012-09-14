@@ -48,6 +48,7 @@ import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.ProbNode;
 import org.openmarkov.core.model.network.Variable;
+import org.openmarkov.core.oon.OOBNet;
 import org.openmarkov.utilityCalculator.action.TargetUtilityVariableEdit;
 import org.openmarkov.utilityCalculator.action.UtilityPenaltyEdit;
 
@@ -119,6 +120,10 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog
         if (MainPanel.getUniqueInstance ().getMainPanelListenerAssistant ().getCurrentNetworkPanel () != null)
         {
             net = MainPanel.getUniqueInstance ().getMainPanelListenerAssistant ().getCurrentNetworkPanel ().getProbNet ();
+            if(net instanceof OOBNet)
+            {
+                net = ((OOBNet) net).getPlainProbNet ();
+            }
             currentEvidence = MainPanel.getUniqueInstance ().getMainPanelListenerAssistant ().getCurrentNetworkPanel ().getEditorPanel ().getCurrentEvidenceCase ();
             try
             {
