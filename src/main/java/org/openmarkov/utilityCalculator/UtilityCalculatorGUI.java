@@ -631,6 +631,7 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog
     private class BestSequenceSearchTask extends SwingWorker<List<Tuning>, Tuning>
     {
         private BestSequenceCalculator bestSequenceCalculator;
+        private long start;
 
         /**
          * Constructor for BestSequenceSearchTask
@@ -645,6 +646,8 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog
         protected List<Tuning> doInBackground ()
             throws Exception
         {
+            start = System.currentTimeMillis();
+            
             List<Tuning> bestSequence = new ArrayList<Tuning> ();
             runButton.setEnabled (false);
             closeButton.setEnabled (false);
@@ -678,7 +681,8 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog
             {
                 e.printStackTrace ();
             }
-            JOptionPane.showMessageDialog (null, "The search has finished.", "Utility Calculator",
+            long elapsedSeconds = (System.currentTimeMillis() - start) / 1000;
+            JOptionPane.showMessageDialog (null, "The search has finished. ("+ elapsedSeconds / 60 + ":" + elapsedSeconds % 60 +")", "Utility Calculator",
                                            JOptionPane.INFORMATION_MESSAGE);
         }
 
