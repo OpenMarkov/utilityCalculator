@@ -10,6 +10,13 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CompletionService;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorCompletionService;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.InvalidStateException;
@@ -97,35 +104,42 @@ public class BestSequenceCalculator {
 	
 	public List<Tuning> getNextTunings()
 	{
+        List<Future<Tuning>> tuningFutureList = new ArrayList<Future<Tuning>>();
 		List<Tuning> tuningList = new ArrayList<Tuning>();
-		LikelihoodWeighting inferenceAlgorithm = getInferenceAlgorithm(probNet);
+		int nrOfProcessors = Runtime.getRuntime().availableProcessors();
+	    ExecutorService eservice = Executors.newFixedThreadPool(nrOfProcessors);
+	    CompletionService < Tuning > cservice = new ExecutorCompletionService < Tuning > (eservice);
+	    
+	    int tasks = 0;
 		for (Variable variableToTest : tunableVariables) {
 			for (int i = 0; i < variableToTest.getNumStates(); ++i) {
 				if (i != neutralStateIndex) {
-					EvidenceCase evidence = new EvidenceCase(groundEvidence);
-					if(!hasRestriction(evidence, variableToTest,  linkRestrictions.get(variableToTest), i))
+					if(!hasRestriction(groundEvidence, variableToTest,  linkRestrictions.get(variableToTest), i))
 					{
-						double utility = Double.NEGATIVE_INFINITY;
-						try {
-							try {
-								evidence.changeFinding(new Finding(variableToTest, i));
-							} catch (InvalidStateException e) {
-								// Not going to happen
-							}
-							inferenceAlgorithm.setPostResolutionEvidence(evidence);
-							try {
-								utility = inferenceAlgorithm.getProbsAndUtilities()
-										.get(utilityVariable).values[0];
-							} catch (Exception e) {
-								e.printStackTrace();
-							}
-						} catch (IncompatibleEvidenceException e) {
-							utility = Double.NEGATIVE_INFINITY;
-						}
-						tuningList.add(new Tuning(utility - groundUtility, variableToTest, variableToTest.getStateName(i)));
+                        try
+                        {
+                            tuningFutureList.add(cservice.submit(new Propagation (variableToTest, i, groundEvidence, groundUtility)));
+                            ++tasks;
+                        }
+                        catch (Exception e)
+                        {
+                            e.printStackTrace();
+                        }
 					}
 				}
 			}
+		}
+		
+		for(int i = 0; i < tasks; ++i)
+		{
+		    try
+            {
+                tuningList.add (cservice.take ().get ());
+            }
+            catch (InterruptedException | ExecutionException e)
+            {
+                e.printStackTrace();
+            }
 		}
 		Collections.sort(tuningList);
 		return tuningList;
@@ -230,6 +244,44 @@ public class BestSequenceCalculator {
 			}
 		}
 		return false;
+	}
+	
+	private class Propagation implements Callable<Tuning> 
+	{
+	    private EvidenceCase evidence; 
+	    private Variable variableToTest;
+	    private int stateIndex;
+	    private double groundUtility;
+	    
+	    public Propagation(Variable variableToTest, int stateIndex,  EvidenceCase groundEvidence, double groundUtility)
+	    {
+	        this.evidence = new EvidenceCase(groundEvidence);
+            try {
+                evidence.changeFinding(new Finding(variableToTest, stateIndex));
+            } catch (InvalidStateException | IncompatibleEvidenceException e) {
+                // Not going to happen
+            }
+            this.variableToTest = variableToTest;
+            this.stateIndex = stateIndex;
+
+	        this.groundUtility = groundUtility;
+	    }
+
+        @Override
+        public Tuning call ()
+            throws Exception
+        {
+            double utility = Double.NEGATIVE_INFINITY;
+            
+            inferenceAlgorithm.setPostResolutionEvidence(evidence);
+            try {
+                utility = inferenceAlgorithm.getProbsAndUtilities()
+                        .get(utilityVariable).values[0];
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+            return new Tuning(utility - groundUtility, variableToTest, variableToTest.getStateName(stateIndex));
+        }
 	}
 	
 }
