@@ -64,6 +64,7 @@ import org.openmarkov.utilityCalculator.action.UtilityPenaltyEdit;
 public class UtilityCalculatorGUI extends javax.swing.JDialog
 {
     private ProbNet                net;
+    private ProbNet                originalNet;
     private EvidenceCase           currentEvidence;
     private List<Tuning>           bestSequence;
     private List<Tuning>           nextTunings;
@@ -119,11 +120,8 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog
             });
         if (MainPanel.getUniqueInstance ().getMainPanelListenerAssistant ().getCurrentNetworkPanel () != null)
         {
-            net = MainPanel.getUniqueInstance ().getMainPanelListenerAssistant ().getCurrentNetworkPanel ().getProbNet ();
-            if(net instanceof OOBNet)
-            {
-                net = ((OOBNet) net).getPlainProbNet ();
-            }
+            originalNet = MainPanel.getUniqueInstance ().getMainPanelListenerAssistant ().getCurrentNetworkPanel ().getProbNet ();
+            net = (net instanceof OOBNet) ? ((OOBNet) originalNet).getPlainProbNet () : originalNet;
             currentEvidence = MainPanel.getUniqueInstance ().getMainPanelListenerAssistant ().getCurrentNetworkPanel ().getEditorPanel ().getCurrentEvidenceCase ();
             try
             {
@@ -522,7 +520,6 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog
 
     private void runButtonActionPerformed (java.awt.event.ActionEvent evt)
     {// GEN-FIRST:event_EvaluateButtonActionPerformed
-        ArrayList<Variable> tunableVariables = net.getVariables (NodeType.DECISION);
         int newUtilityPenalty = Integer.parseInt (utilityPenaltySpinner.getValue ().toString ());
         if (newUtilityPenalty <= 0)
         {
@@ -533,10 +530,10 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog
         {
             if(utilityPenalty != newUtilityPenalty)
             {
-                UtilityPenaltyEdit edit = new UtilityPenaltyEdit (net, newUtilityPenalty); 
+                UtilityPenaltyEdit edit = new UtilityPenaltyEdit (originalNet, newUtilityPenalty); 
                 try
                 {
-                    net.doEdit(edit);
+                    originalNet.doEdit(edit);
                 }
                 catch (NotEnoughMemoryException | ConstraintViolationException
                         | CanNotDoEditException | NonProjectablePotentialException
@@ -551,10 +548,10 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog
                 newTargetUtilityVariable = net.getVariable (utilityVariableComboBox.getSelectedItem ().toString ());
                 if(!newTargetUtilityVariable.equals (targetUtilityVariable))
                 {
-                    TargetUtilityVariableEdit edit = new TargetUtilityVariableEdit (net, newTargetUtilityVariable);
+                    TargetUtilityVariableEdit edit = new TargetUtilityVariableEdit (originalNet, newTargetUtilityVariable);
                     try
                     {
-                        net.doEdit (edit);
+                        originalNet.doEdit (edit);
                     }
                     catch (NotEnoughMemoryException | ConstraintViolationException
                             | CanNotDoEditException | NonProjectablePotentialException
@@ -574,6 +571,8 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog
             // Clean next tunings table
             DefaultTableModel nextTuningTableModel = (DefaultTableModel) nextTuningTable.getModel ();
             nextTuningTableModel.setRowCount (0);
+            net = (net instanceof OOBNet) ? ((OOBNet) originalNet).getPlainProbNet () : originalNet;
+            ArrayList<Variable> tunableVariables = net.getVariables (NodeType.DECISION);
             try
             {
                 bestSequenceCalculator = new BestSequenceCalculator (net, tunableVariables,
@@ -584,14 +583,12 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog
                 if (automaticSearchRadioButton.isSelected ())
                 {
                     double threshold = Double.parseDouble (thresholdSpinner.getValue ().toString ());
-                    BestSequenceSearchTask bestSequenceSearchTask = new BestSequenceSearchTask (
-                                                                                                bestSequenceCalculator, threshold);
+                    BestSequenceSearchTask bestSequenceSearchTask = new BestSequenceSearchTask (bestSequenceCalculator, threshold);
                     bestSequenceSearchTask.execute ();
                 }
                 else
                 {
-                    NextTuningsSearchTask nextTuningsSearchTask = new NextTuningsSearchTask (
-                                                                                             bestSequenceCalculator);
+                    NextTuningsSearchTask nextTuningsSearchTask = new NextTuningsSearchTask (bestSequenceCalculator);
                     nextTuningsSearchTask.execute ();
                 }
             }
