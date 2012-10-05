@@ -25,6 +25,7 @@ import javax.swing.ListSelectionModel;
 import javax.swing.SwingWorker;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
+import javax.swing.UIManager.LookAndFeelInfo;
 import javax.swing.table.DefaultTableModel;
 
 import org.openmarkov.core.exception.CanNotDoEditException;
@@ -87,17 +88,27 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog
         super (parent, true);
         stringResource = StringResourceLoader.getUniqueInstance ().getBundleMessages ();
         utilityStringResource = StringResourceLoader.getUniqueInstance ().getBundle ("UtilityCalculator");
+        initComponents ();
+        setIconImage (OpenMarkovLogoIcon.getUniqueInstance ().getOpenMarkovLogoIconImage16 ());
         try
         {
-            UIManager.setLookAndFeel (UIManager.getSystemLookAndFeelClassName ());
-            initComponents ();
-            setIconImage (OpenMarkovLogoIcon.getUniqueInstance ().getOpenMarkovLogoIconImage16 ());
+            UIManager.setLookAndFeel ("javax.swing.plaf.nimbus.NimbusLookAndFeel");
         }
         catch (ClassNotFoundException | InstantiationException | IllegalAccessException
-                | UnsupportedLookAndFeelException ex)
+                | UnsupportedLookAndFeelException e)
         {
-            Logger.getLogger (UtilityCalculatorGUI.class.getName ()).log (Level.SEVERE, null, ex);
-        }
+            // If Nimbus is not available, you can set the GUI to default look and feel.
+            try
+            {
+                UIManager
+                .setLookAndFeel( UIManager.getSystemLookAndFeelClassName());
+            }
+            catch (ClassNotFoundException | InstantiationException | IllegalAccessException
+                    | UnsupportedLookAndFeelException e1)
+            {
+                e1.printStackTrace();
+            }
+        }        
         setDefaultCloseOperation (HIDE_ON_CLOSE);
         setLocationRelativeTo (null);
         DefaultTableModel tuningSequenceTableModel = new TuningTableModel ();
