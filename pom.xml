@@ -68,9 +68,9 @@
         </dependency>
         
         <dependency>
-            <groupId>poi</groupId>
+            <groupId>org.apache.poi</groupId>
             <artifactId>poi</artifactId>
-            <version>3.0-FINAL</version>
+            <version>3.8</version>
         </dependency>        
 
         <dependency>
