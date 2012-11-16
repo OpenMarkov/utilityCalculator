@@ -35,7 +35,7 @@ public class BestSequenceCalculator {
 
 
 	private ProbNet probNet;
-	private ArrayList<Variable> tunableVariables;
+	private List<Variable> tunableVariables;
 	private HashMap<Variable, ArrayList<Link>> linkRestrictions;
 	private Variable utilityVariable;
 	private double groundUtility;

@@ -46,7 +46,7 @@ import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.ProbNode;
 import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.oon.OOBNet;
+import org.openmarkov.core.oon.OOPNet;
 import org.openmarkov.utilityCalculator.action.TargetUtilityVariableEdit;
 import org.openmarkov.utilityCalculator.action.UtilityPenaltyEdit;
 
@@ -89,13 +89,22 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog
         setIconImage (OpenMarkovLogoIcon.getUniqueInstance ().getOpenMarkovLogoIconImage16 ());
         try
         {
-            UIManager
-            .setLookAndFeel( UIManager.getSystemLookAndFeelClassName());
+            UIManager.setLookAndFeel ("javax.swing.plaf.nimbus.NimbusLookAndFeel");
         }
         catch (ClassNotFoundException | InstantiationException | IllegalAccessException
                 | UnsupportedLookAndFeelException e)
         {
-            e.printStackTrace();
+            // If Nimbus is not available, you can set the GUI to default look and feel.
+            try
+            {
+                UIManager
+                .setLookAndFeel( UIManager.getSystemLookAndFeelClassName());
+            }
+            catch (ClassNotFoundException | InstantiationException | IllegalAccessException
+                    | UnsupportedLookAndFeelException e1)
+            {
+                e1.printStackTrace();
+            }
         }        
         setDefaultCloseOperation (HIDE_ON_CLOSE);
         setLocationRelativeTo (null);
@@ -120,7 +129,7 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog
         if (MainPanel.getUniqueInstance ().getMainPanelListenerAssistant ().getCurrentNetworkPanel () != null)
         {
             originalNet = MainPanel.getUniqueInstance ().getMainPanelListenerAssistant ().getCurrentNetworkPanel ().getProbNet ();
-            net = (net instanceof OOBNet) ? ((OOBNet) originalNet).getPlainProbNet () : originalNet;
+            net = (net instanceof OOPNet) ? ((OOPNet) originalNet).getPlainProbNet () : originalNet;
             currentEvidence = MainPanel.getUniqueInstance ().getMainPanelListenerAssistant ().getCurrentNetworkPanel ().getEditorPanel ().getCurrentEvidenceCase ();
             try
             {
@@ -570,7 +579,7 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog
             // Clean next tunings table
             DefaultTableModel nextTuningTableModel = (DefaultTableModel) nextTuningTable.getModel ();
             nextTuningTableModel.setRowCount (0);
-            net = (net instanceof OOBNet) ? ((OOBNet) originalNet).getPlainProbNet () : originalNet;
+            net = (net instanceof OOPNet) ? ((OOPNet) originalNet).getPlainProbNet () : originalNet;
             ArrayList<Variable> tunableVariables = net.getVariables (NodeType.DECISION);
             try
             {
