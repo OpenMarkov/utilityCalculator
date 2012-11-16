@@ -46,7 +46,7 @@ import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.ProbNode;
 import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.oon.OOPNet;
+import org.openmarkov.core.oopn.OOPNet;
 import org.openmarkov.utilityCalculator.action.TargetUtilityVariableEdit;
 import org.openmarkov.utilityCalculator.action.UtilityPenaltyEdit;
 
