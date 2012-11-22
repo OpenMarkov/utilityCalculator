@@ -34,7 +34,7 @@ import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEnoughMemoryException;
 import org.openmarkov.core.exception.ProbNodeNotFoundException;
 import org.openmarkov.core.exception.WrongCriterionException;
-import org.openmarkov.core.gui.dialog.io.FileFilterXLS;
+import org.openmarkov.core.gui.dialog.io.FileFilterAll;
 import org.openmarkov.core.gui.loader.element.OpenMarkovLogoIcon;
 import org.openmarkov.core.gui.localize.StringResource;
 import org.openmarkov.core.gui.localize.StringResourceLoader;
@@ -489,7 +489,7 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog
     {// GEN-FIRST:event_saveReportButtonActionPerformed
         reportFileChooser = new JFileChooser ();
         reportFileChooser.setAcceptAllFileFilterUsed (false);
-        reportFileChooser.setFileFilter (new FileFilterXLS ());
+        reportFileChooser.setFileFilter(new FileFilterAll (".xls", "Excel Files (.xls"));
         if (reportFileChooser.showSaveDialog (this) == JFileChooser.APPROVE_OPTION)
         {
             String reportFilename = reportFileChooser.getSelectedFile ().getAbsolutePath ();
