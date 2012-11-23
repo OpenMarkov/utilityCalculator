@@ -102,7 +102,8 @@ public class BestSequenceCalculator {
 		return nextTuning;
 	}	
 	
-	public List<Tuning> getNextTunings()
+	@SuppressWarnings("unchecked")
+    public List<Tuning> getNextTunings()
 	{
         List<Future<Tuning>> tuningFutureList = new ArrayList<Future<Tuning>>();
 		List<Tuning> tuningList = new ArrayList<Tuning>();

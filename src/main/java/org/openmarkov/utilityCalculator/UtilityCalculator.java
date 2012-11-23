@@ -56,7 +56,8 @@ public class UtilityCalculator {
 		}
 	}	
 
-	List<Tuning> getUtility(ProbNet probNet,
+	@SuppressWarnings("unchecked")
+    List<Tuning> getUtility(ProbNet probNet,
 			Variable utilityVariable, List<Variable> tunableVariables,
 			int neutralStateIndex) {
 
