@@ -36,7 +36,7 @@ public class BestSequenceCalculator {
 
 	private ProbNet probNet;
 	private List<Variable> tunableVariables;
-	private HashMap<Variable, ArrayList<Link>> linkRestrictions;
+	private HashMap<Variable, List<Link>> linkRestrictions;
 	private Variable utilityVariable;
 	private double groundUtility;
 
@@ -46,12 +46,12 @@ public class BestSequenceCalculator {
 	private int neutralStateIndex = -1;
 	
 	public BestSequenceCalculator(ProbNet probNet,
-			ArrayList<Variable> tunableVariables, Variable utilityVariable,
+			List<Variable> tunableVariables, Variable utilityVariable,
 			EvidenceCase currentEvidence, int neutralStateIndex) throws IncompatibleEvidenceException
 	{
 		this.probNet = probNet;
 		this.tunableVariables = LikelihoodWeighting.sortTopologically(probNet, tunableVariables);
-		linkRestrictions = new HashMap<Variable, ArrayList<Link>>();
+		linkRestrictions = new HashMap<>();
 		for(Variable variable: tunableVariables)
 		{
 			linkRestrictions.put(variable, LinkRestrictionPotentialOperations.getParentLinksWithRestriction(probNet.getProbNode(variable)));

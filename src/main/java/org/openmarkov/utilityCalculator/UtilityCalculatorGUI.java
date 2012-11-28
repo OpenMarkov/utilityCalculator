@@ -570,7 +570,7 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog
             DefaultTableModel nextTuningTableModel = (DefaultTableModel) nextTuningTable.getModel ();
             nextTuningTableModel.setRowCount (0);
             net = (net instanceof OOPNet) ? ((OOPNet) originalNet).getPlainProbNet () : originalNet;
-            ArrayList<Variable> tunableVariables = net.getVariables (NodeType.DECISION);
+            List<Variable> tunableVariables = net.getVariables (NodeType.DECISION);
             try
             {
                 bestSequenceCalculator = new BestSequenceCalculator (net, tunableVariables,
