@@ -31,7 +31,6 @@ import org.openmarkov.core.exception.DoEditException;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.InvalidStateException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
-import org.openmarkov.core.exception.NotEnoughMemoryException;
 import org.openmarkov.core.exception.ProbNodeNotFoundException;
 import org.openmarkov.core.exception.WrongCriterionException;
 import org.openmarkov.core.gui.dialog.io.FileFilterAll;
@@ -533,7 +532,7 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog
                 {
                     originalNet.doEdit(edit);
                 }
-                catch (NotEnoughMemoryException | ConstraintViolationException
+                catch (ConstraintViolationException
                         | CanNotDoEditException | NonProjectablePotentialException
                         | WrongCriterionException | DoEditException e)
                 {
@@ -551,7 +550,7 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog
                     {
                         originalNet.doEdit (edit);
                     }
-                    catch (NotEnoughMemoryException | ConstraintViolationException
+                    catch (ConstraintViolationException
                             | CanNotDoEditException | NonProjectablePotentialException
                             | WrongCriterionException | DoEditException e)
                     {
