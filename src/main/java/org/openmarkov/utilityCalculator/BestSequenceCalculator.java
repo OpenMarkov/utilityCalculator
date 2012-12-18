@@ -189,10 +189,7 @@ public class BestSequenceCalculator {
 			try {
 				groundEvidence.addFinding(new Finding(finding.getVariable(),
 						finding.getStateIndex()));
-			} catch (InvalidStateException e) {
-				// Can not happen
-				e.printStackTrace();
-			} catch (IncompatibleEvidenceException e) {
+			} catch (InvalidStateException | IncompatibleEvidenceException e) {
 				// Can not happen
 				e.printStackTrace();
 			}
@@ -207,10 +204,7 @@ public class BestSequenceCalculator {
 					groundEvidence.addFinding(new Finding(tunableVariable,
 							neutralStateIndex));
 				}
-			} catch (InvalidStateException e) {
-				// Can not happen
-				e.printStackTrace();
-			} catch (IncompatibleEvidenceException e) {
+			} catch (InvalidStateException | IncompatibleEvidenceException e) {
 				// Can not happen
 				e.printStackTrace();
 			}
