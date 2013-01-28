@@ -7,6 +7,7 @@
     <Ok value="Run" />
     <OtherVariables value="Other Variables" />
     <Variables value="Variables" />
+    <Label value="Utility calculator" />
   </UtilityCalculator>
 </properties>
 

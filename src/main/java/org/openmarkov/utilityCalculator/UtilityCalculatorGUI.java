@@ -35,8 +35,6 @@ import org.openmarkov.core.exception.ProbNodeNotFoundException;
 import org.openmarkov.core.exception.WrongCriterionException;
 import org.openmarkov.core.gui.dialog.io.FileFilterAll;
 import org.openmarkov.core.gui.loader.element.OpenMarkovLogoIcon;
-import org.openmarkov.core.gui.localize.StringResource;
-import org.openmarkov.core.gui.localize.StringResourceLoader;
 import org.openmarkov.core.gui.plugin.ToolPlugin;
 import org.openmarkov.core.gui.window.MainPanel;
 import org.openmarkov.core.model.network.EvidenceCase;
@@ -71,8 +69,6 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog
     /**
      * Messages string resource.
      */
-    private StringResource         stringResource;
-    private StringResource         utilityStringResource;
     private JFileChooser           reportFileChooser = null;
 
     /**
@@ -82,8 +78,6 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog
     public UtilityCalculatorGUI (JFrame parent)
     {
         super (parent, true);
-        stringResource = StringResourceLoader.getUniqueInstance ().getBundleMessages ();
-        utilityStringResource = StringResourceLoader.getUniqueInstance ().getBundle ("UtilityCalculator");
         initComponents ();
         setIconImage (OpenMarkovLogoIcon.getUniqueInstance ().getOpenMarkovLogoIconImage16 ());
         try

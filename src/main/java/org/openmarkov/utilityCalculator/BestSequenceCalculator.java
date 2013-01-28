@@ -117,30 +117,18 @@ public class BestSequenceCalculator {
 				if (i != neutralStateIndex) {
 					if(!hasRestriction(groundEvidence, variableToTest,  linkRestrictions.get(variableToTest), i))
 					{
-                        try
+					    try
                         {
-                            tuningFutureList.add(cservice.submit(new Propagation (variableToTest, i, groundEvidence, groundUtility)));
-                            ++tasks;
+                            tuningList.add (new Propagation (variableToTest, i, groundEvidence, groundUtility).call ());
                         }
                         catch (Exception e)
                         {
+                            // TODO Auto-generated catch block
                             e.printStackTrace();
                         }
 					}
 				}
 			}
-		}
-		
-		for(int i = 0; i < tasks; ++i)
-		{
-		    try
-            {
-                tuningList.add (cservice.take ().get ());
-            }
-            catch (InterruptedException | ExecutionException e)
-            {
-                e.printStackTrace();
-            }
 		}
 		Collections.sort(tuningList);
 		return tuningList;
