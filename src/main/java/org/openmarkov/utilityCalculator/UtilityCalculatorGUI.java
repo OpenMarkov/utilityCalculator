@@ -105,7 +105,12 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog
                     super.mouseClicked (e);
                     if (e.getClickCount () > 1)
                     {
-                        applySelectedTuning ();
+                        try {
+                            applySelectedTuning ();
+                        } catch (IncompatibleEvidenceException e1) {
+                            // TODO Auto-generated catch block
+                            e1.printStackTrace();
+                        }
                     }
                 }
             });
@@ -180,7 +185,7 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog
         saveReportButton = new javax.swing.JButton();
         applyTuningSequenceButton = new javax.swing.JButton();
         jPanel1 = new javax.swing.JPanel();
-        utilityVariableComboBox = new javax.swing.JComboBox();
+        utilityVariableComboBox = new javax.swing.JComboBox<String>();
         jPanel3 = new javax.swing.JPanel();
         automaticSearchRadioButton = new javax.swing.JRadioButton();
         steppedSearchRadioButton = new javax.swing.JRadioButton();
@@ -217,7 +222,7 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog
         });
 
         saveReportButton.setEnabled(false);
-        saveReportButton.setLabel("Save Report");
+        saveReportButton.setText("Save Report");
         saveReportButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 saveReportButtonActionPerformed(evt);
@@ -265,7 +270,7 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog
 
         jPanel1.setBorder(javax.swing.BorderFactory.createTitledBorder("Utility variable"));
 
-        utilityVariableComboBox.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        utilityVariableComboBox.setModel(new javax.swing.DefaultComboBoxModel<String>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
 
         org.jdesktop.layout.GroupLayout jPanel1Layout = new org.jdesktop.layout.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -290,7 +295,7 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog
         automaticSearchRadioButton.setText("Automatic");
 
         searchTypeButtonGroup.add(steppedSearchRadioButton);
-        steppedSearchRadioButton.setLabel("Step-by-step");
+        steppedSearchRadioButton.setText("Step-by-step");
 
         org.jdesktop.layout.GroupLayout jPanel3Layout = new org.jdesktop.layout.GroupLayout(jPanel3);
         jPanel3.setLayout(jPanel3Layout);
@@ -592,7 +597,7 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog
         }
     }// GEN-LAST:event_EvaluateButtonActionPerformed
 
-    private void applySelectedTuning ()
+    private void applySelectedTuning () throws IncompatibleEvidenceException
     {
         Tuning selectedTuning = nextTunings.get (nextTuningTable.getSelectedRow ());
         bestSequenceCalculator.applyTuning (selectedTuning);
@@ -629,7 +634,7 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog
     private javax.swing.JSpinner thresholdSpinner;
     private javax.swing.JTable tuningSequenceTable;
     private javax.swing.JSpinner utilityPenaltySpinner;
-    private javax.swing.JComboBox utilityVariableComboBox;
+    private javax.swing.JComboBox<String> utilityVariableComboBox;
     // End of variables declaration//GEN-END:variables
     private class TuningTableModel extends DefaultTableModel
     {
@@ -720,7 +725,11 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog
                     tableModel.addRow (row);
                 }
             }
-            lblTotalUtility.setText (df.format (bestSequenceCalculator.getGroundUtility ()));
+            try {
+                lblTotalUtility.setText (df.format (bestSequenceCalculator.getGroundUtility ()));
+            } catch (IncompatibleEvidenceException e) {
+                e.printStackTrace();
+            }
         }
     }
     private class NextTuningsSearchTask extends SwingWorker<List<Tuning>, Tuning>

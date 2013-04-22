@@ -12,7 +12,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CompletionService;
-import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorCompletionService;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -38,7 +37,7 @@ public class BestSequenceCalculator {
 	private List<Variable> tunableVariables;
 	private HashMap<Variable, List<Link>> linkRestrictions;
 	private Variable utilityVariable;
-	private double groundUtility;
+	private double groundUtility = Double.NEGATIVE_INFINITY;
 
 	private EvidenceCase currentEvidence;
 	private EvidenceCase groundEvidence;
@@ -62,7 +61,6 @@ public class BestSequenceCalculator {
 		this.neutralStateIndex = neutralStateIndex;
 		this.groundUtility = Double.NEGATIVE_INFINITY;
 		
-		init();
 	}
 
 	public LikelihoodWeighting getInferenceAlgorithm(ProbNet probNet) 
@@ -163,8 +161,13 @@ public class BestSequenceCalculator {
 	
 	/**
 	 * @return the groundUtility
+	 * @throws IncompatibleEvidenceException 
 	 */
-	public double getGroundUtility() {
+	public double getGroundUtility() throws IncompatibleEvidenceException {
+	    if(groundUtility == Double.NEGATIVE_INFINITY)
+	    {
+	        init();
+	    }
 		return groundUtility;
 	}	
 	
