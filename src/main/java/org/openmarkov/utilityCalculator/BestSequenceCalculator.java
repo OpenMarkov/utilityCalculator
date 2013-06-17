@@ -24,6 +24,7 @@ import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.Finding;
 import org.openmarkov.core.model.network.ProbNet;
+import org.openmarkov.core.model.network.ProbNetOperations;
 import org.openmarkov.core.model.network.ProbNode;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
@@ -49,7 +50,7 @@ public class BestSequenceCalculator {
 			EvidenceCase currentEvidence, int neutralStateIndex) throws IncompatibleEvidenceException
 	{
 		this.probNet = probNet;
-		this.tunableVariables = LikelihoodWeighting.sortTopologically(probNet, tunableVariables);
+		this.tunableVariables = ProbNetOperations.sortTopologically(probNet, tunableVariables);
 		linkRestrictions = new HashMap<>();
 		for(Variable variable: tunableVariables)
 		{
