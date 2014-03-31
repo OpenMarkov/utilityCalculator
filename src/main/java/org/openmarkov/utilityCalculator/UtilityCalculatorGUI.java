@@ -41,7 +41,7 @@ import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.Finding;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
-import org.openmarkov.core.model.network.ProbNode;
+import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.oopn.OOPNet;
 import org.openmarkov.utilityCalculator.action.TargetUtilityVariableEdit;
@@ -129,7 +129,7 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog
                 e1.printStackTrace ();
             }
             utilityVariableComboBox.removeAllItems ();
-            for (ProbNode probNode : net.getProbNodes ())
+            for (Node probNode : net.getNodes ())
             {
                 if (probNode.getNodeType () == NodeType.UTILITY)
                 {

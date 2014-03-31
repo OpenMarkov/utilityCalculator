@@ -25,7 +25,7 @@ import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.Finding;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.ProbNetOperations;
-import org.openmarkov.core.model.network.ProbNode;
+import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.operation.LinkRestrictionPotentialOperations;
@@ -36,7 +36,7 @@ public class BestSequenceCalculator {
 
 	private ProbNet probNet;
 	private List<Variable> tunableVariables;
-	private HashMap<Variable, List<Link>> linkRestrictions;
+	private HashMap<Variable, List<Link<Node>>> linkRestrictions;
 	private Variable utilityVariable;
 	private double groundUtility = Double.NEGATIVE_INFINITY;
 
@@ -54,7 +54,7 @@ public class BestSequenceCalculator {
 		linkRestrictions = new HashMap<>();
 		for(Variable variable: tunableVariables)
 		{
-			linkRestrictions.put(variable, LinkRestrictionPotentialOperations.getParentLinksWithRestriction(probNet.getProbNode(variable)));
+			linkRestrictions.put(variable, LinkRestrictionPotentialOperations.getParentLinksWithRestriction(probNet.getNode(variable)));
 		}
 		
 		this.utilityVariable = utilityVariable;
@@ -219,10 +219,10 @@ public class BestSequenceCalculator {
 		}
 	}	
 	
-	private boolean hasRestriction(EvidenceCase evidence, Variable variable,  List<Link> links, int nodeStateIndex) {
+	private boolean hasRestriction(EvidenceCase evidence, Variable variable,  List<Link<Node>> links, int nodeStateIndex) {
 		State destState = variable.getStates()[nodeStateIndex];
-		for (Link link : links) {
-			Variable sourceVar = ((ProbNode) link.getNode1().getObject()).getVariable();
+		for (Link<Node> link : links) {
+			Variable sourceVar = link.getNode1().getVariable();
 			if(evidence.contains(sourceVar))
 			{
 				if (link.areCompatible(sourceVar.getStates()[evidence.getState(sourceVar)], destState) == 0) {

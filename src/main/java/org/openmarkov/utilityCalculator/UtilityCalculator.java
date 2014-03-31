@@ -23,7 +23,7 @@ import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.Finding;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
-import org.openmarkov.core.model.network.ProbNode;
+import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.inference.likelihoodWeighting.LikelihoodWeighting;
@@ -56,8 +56,7 @@ public class UtilityCalculator {
 		}
 	}	
 
-	@SuppressWarnings("unchecked")
-    List<Tuning> getUtility(ProbNet probNet,
+    public List<Tuning> getUtility(ProbNet probNet,
 			Variable utilityVariable, List<Variable> tunableVariables,
 			int neutralStateIndex) {
 
@@ -120,7 +119,7 @@ public class UtilityCalculator {
 	 * @param neutralStateIndex
 	 * @return
 	 */
-	List<TuningUtilities> getUtilities(ProbNet probNet, List<Variable> tunableVariables,
+	public List<TuningUtilities> getUtilities(ProbNet probNet, List<Variable> tunableVariables,
 			int neutralStateIndex) {
 
 		InferenceManager inferenceManager = new InferenceManager();
@@ -166,7 +165,7 @@ public class UtilityCalculator {
     						
     					}
     					HashMap<Variable,Double> utilities = new HashMap<Variable, Double>();
-    					for(ProbNode probNode: probNet.getProbNodes())
+    					for(Node probNode: probNet.getNodes())
     					{
     						if(probNode.getNodeType() == NodeType.UTILITY)
     						{
