@@ -165,15 +165,15 @@ public class UtilityCalculator {
     						
     					}
     					HashMap<Variable,Double> utilities = new HashMap<Variable, Double>();
-    					for(Node probNode: probNet.getNodes())
+    					for(Node node: probNet.getNodes())
     					{
-    						if(probNode.getNodeType() == NodeType.UTILITY)
+    						if(node.getNodeType() == NodeType.UTILITY)
     						{
     							if(probsAndUtilities == null)
     							{
-    								utilities.put(probNode.getVariable(), Double.NEGATIVE_INFINITY);
+    								utilities.put(node.getVariable(), Double.NEGATIVE_INFINITY);
     							}else {
-    								utilities.put(probNode.getVariable(), probsAndUtilities.get(probNode.getVariable()).values[0]);
+    								utilities.put(node.getVariable(), probsAndUtilities.get(node.getVariable()).values[0]);
     							}
     						}
     					}

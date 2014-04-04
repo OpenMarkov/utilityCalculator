@@ -31,7 +31,7 @@ import org.openmarkov.core.exception.DoEditException;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.InvalidStateException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
-import org.openmarkov.core.exception.ProbNodeNotFoundException;
+import org.openmarkov.core.exception.NodeNotFoundException;
 import org.openmarkov.core.exception.WrongCriterionException;
 import org.openmarkov.core.gui.dialog.io.FileFilterAll;
 import org.openmarkov.core.gui.loader.element.OpenMarkovLogoIcon;
@@ -129,11 +129,11 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog
                 e1.printStackTrace ();
             }
             utilityVariableComboBox.removeAllItems ();
-            for (Node probNode : net.getNodes ())
+            for (Node node : net.getNodes ())
             {
-                if (probNode.getNodeType () == NodeType.UTILITY)
+                if (node.getNodeType () == NodeType.UTILITY)
                 {
-                    utilityVariableComboBox.addItem (probNode.getName ());
+                    utilityVariableComboBox.addItem (node.getName ());
                 }
             }
             if (net.additionalProperties.containsKey ("targetUtility") && net.containsVariable (net.additionalProperties.get ("targetUtility")))
@@ -142,7 +142,7 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog
                 {
                     targetUtilityVariable = net.getVariable (net.additionalProperties.get ("targetUtility"));
                 }
-                catch (ProbNodeNotFoundException ignore)
+                catch (NodeNotFoundException ignore)
                 {
                 }
                 utilityVariableComboBox.setSelectedItem (net.additionalProperties.get ("targetUtility"));
@@ -557,7 +557,7 @@ public class UtilityCalculatorGUI extends javax.swing.JDialog
                     }
                 }
             }
-            catch (ProbNodeNotFoundException e)
+            catch (NodeNotFoundException e)
             {
                 // Can not happen
             }
