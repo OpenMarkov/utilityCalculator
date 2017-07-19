@@ -135,7 +135,7 @@ public class UtilityCalculator {
     			{
     				if(i != neutralStateIndex)
     				{
-    					HashMap<Variable,TablePotential>  probsAndUtilities =  null;
+    					Map<Variable, TablePotential>  probsAndUtilities =  null;
     					try
     					{
     						EvidenceCase evidence = new EvidenceCase();
