@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <properties>
-  <UtilityCalculator>
-    <Title value="Utility Calculator" />
-    <Cancel value="Cancel" />
-    <TunableVariables value="Tunable Variables" />
-    <Ok value="Run" />
-    <OtherVariables value="Other Variables" />
-    <Variables value="Variables" />
-    <Label value="Utility calculator" />
-  </UtilityCalculator>
+    <UtilityCalculator>
+        <Title value="Utility Calculator"/>
+        <Cancel value="Cancel"/>
+        <TunableVariables value="Tunable Variables"/>
+        <Ok value="Run"/>
+        <OtherVariables value="Other Variables"/>
+        <Variables value="Variables"/>
+        <Label value="Utility calculator"/>
+    </UtilityCalculator>
 </properties>
 

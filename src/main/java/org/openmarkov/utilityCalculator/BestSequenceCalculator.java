@@ -7,6 +7,20 @@
 
 package org.openmarkov.utilityCalculator;
 
+import org.openmarkov.core.exception.IncompatibleEvidenceException;
+import org.openmarkov.core.exception.InvalidStateException;
+import org.openmarkov.core.exception.NotEvaluableNetworkException;
+import org.openmarkov.core.model.graph.Link;
+import org.openmarkov.core.model.network.EvidenceCase;
+import org.openmarkov.core.model.network.Finding;
+import org.openmarkov.core.model.network.Node;
+import org.openmarkov.core.model.network.ProbNet;
+import org.openmarkov.core.model.network.ProbNetOperations;
+import org.openmarkov.core.model.network.State;
+import org.openmarkov.core.model.network.Variable;
+import org.openmarkov.core.model.network.potential.operation.LinkRestrictionPotentialOperations;
+import org.openmarkov.inference.likelihoodWeighting.LikelihoodWeighting;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -18,22 +32,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
-import org.openmarkov.core.exception.IncompatibleEvidenceException;
-import org.openmarkov.core.exception.InvalidStateException;
-import org.openmarkov.core.exception.NotEvaluableNetworkException;
-import org.openmarkov.core.model.graph.Link;
-import org.openmarkov.core.model.network.EvidenceCase;
-import org.openmarkov.core.model.network.Finding;
-import org.openmarkov.core.model.network.ProbNet;
-import org.openmarkov.core.model.network.ProbNetOperations;
-import org.openmarkov.core.model.network.Node;
-import org.openmarkov.core.model.network.State;
-import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.model.network.potential.operation.LinkRestrictionPotentialOperations;
-import org.openmarkov.inference.likelihoodWeighting.LikelihoodWeighting;
-
 public class BestSequenceCalculator {
-
 
 	private ProbNet probNet;
 	private List<Variable> tunableVariables;
@@ -45,87 +44,74 @@ public class BestSequenceCalculator {
 	private EvidenceCase groundEvidence;
 	private LikelihoodWeighting inferenceAlgorithm = null;
 	private int neutralStateIndex = -1;
-	
-	public BestSequenceCalculator(ProbNet probNet,
-			List<Variable> tunableVariables, Variable utilityVariable,
-			EvidenceCase currentEvidence, int neutralStateIndex) throws IncompatibleEvidenceException
-	{
+
+	public BestSequenceCalculator(ProbNet probNet, List<Variable> tunableVariables, Variable utilityVariable,
+			EvidenceCase currentEvidence, int neutralStateIndex) throws IncompatibleEvidenceException {
 		this.probNet = probNet;
 		this.tunableVariables = ProbNetOperations.sortTopologically(probNet, tunableVariables);
 		linkRestrictions = new HashMap<>();
-		for(Variable variable: tunableVariables)
-		{
-			linkRestrictions.put(variable, LinkRestrictionPotentialOperations.getParentLinksWithRestriction(probNet.getNode(variable)));
+		for (Variable variable : tunableVariables) {
+			linkRestrictions.put(variable,
+					LinkRestrictionPotentialOperations.getParentLinksWithRestriction(probNet.getNode(variable)));
 		}
-		
+
 		this.utilityVariable = utilityVariable;
 		this.currentEvidence = currentEvidence;
 		this.neutralStateIndex = neutralStateIndex;
 		this.groundUtility = Double.NEGATIVE_INFINITY;
-		
+
 	}
 
-	public LikelihoodWeighting getInferenceAlgorithm(ProbNet probNet) 
-	{
-		if(inferenceAlgorithm == null)
-		{
+	public LikelihoodWeighting getInferenceAlgorithm(ProbNet probNet) {
+		if (inferenceAlgorithm == null) {
 			try {
 				inferenceAlgorithm = new LikelihoodWeighting(probNet);
 			} catch (NotEvaluableNetworkException e1) {
 				e1.printStackTrace();
 			}
-			inferenceAlgorithm.setSampleSize(10000);			
+			inferenceAlgorithm.setSampleSize(10000);
 		}
 		return inferenceAlgorithm;
 	}
 
-	public Tuning getBestTuning() throws IncompatibleEvidenceException 
-	{
+	public Tuning getBestTuning() throws IncompatibleEvidenceException {
 		init();
 		return getNextTuning();
 	}
-	
-	public List<Tuning> getBestTunings() throws IncompatibleEvidenceException 
-	{
+
+	public List<Tuning> getBestTunings() throws IncompatibleEvidenceException {
 		init();
 		return getNextTunings();
 	}
-	
-	public Tuning getNextTuning()
-	{
+
+	public Tuning getNextTuning() {
 		List<Tuning> tuningList = getNextTunings();
 		Tuning nextTuning = null;
-		if (!tuningList.isEmpty() && tuningList.get(0).getUtility() > 0.0){
+		if (!tuningList.isEmpty() && tuningList.get(0).getUtility() > 0.0) {
 			nextTuning = tuningList.get(0);
 			applyTuning(nextTuning);
 		}
 		return nextTuning;
-	}	
-	
-	@SuppressWarnings("unchecked")
-    public List<Tuning> getNextTunings()
-	{
-        List<Future<Tuning>> tuningFutureList = new ArrayList<Future<Tuning>>();
+	}
+
+	@SuppressWarnings("unchecked") public List<Tuning> getNextTunings() {
+		List<Future<Tuning>> tuningFutureList = new ArrayList<Future<Tuning>>();
 		List<Tuning> tuningList = new ArrayList<Tuning>();
 		int nrOfProcessors = Runtime.getRuntime().availableProcessors();
-	    ExecutorService eservice = Executors.newFixedThreadPool(nrOfProcessors);
-	    CompletionService < Tuning > cservice = new ExecutorCompletionService < Tuning > (eservice);
-	    
-	    int tasks = 0;
+		ExecutorService eservice = Executors.newFixedThreadPool(nrOfProcessors);
+		CompletionService<Tuning> cservice = new ExecutorCompletionService<Tuning>(eservice);
+
+		int tasks = 0;
 		for (Variable variableToTest : tunableVariables) {
 			for (int i = 0; i < variableToTest.getNumStates(); ++i) {
 				if (i != neutralStateIndex) {
-					if(!hasRestriction(groundEvidence, variableToTest,  linkRestrictions.get(variableToTest), i))
-					{
-					    try
-                        {
-                            tuningList.add (new Propagation (variableToTest, i, groundEvidence, groundUtility).call ());
-                        }
-                        catch (Exception e)
-                        {
-                            // TODO Auto-generated catch block
-                            e.printStackTrace();
-                        }
+					if (!hasRestriction(groundEvidence, variableToTest, linkRestrictions.get(variableToTest), i)) {
+						try {
+							tuningList.add(new Propagation(variableToTest, i, groundEvidence, groundUtility).call());
+						} catch (Exception e) {
+							// TODO Auto-generated catch block
+							e.printStackTrace();
+						}
 					}
 				}
 			}
@@ -133,55 +119,51 @@ public class BestSequenceCalculator {
 		Collections.sort(tuningList);
 		return tuningList;
 	}
-	
-	public List<Tuning> getBestSequence() throws IncompatibleEvidenceException
-	{
+
+	public List<Tuning> getBestSequence() throws IncompatibleEvidenceException {
 		List<Tuning> bestSequence = new ArrayList<Tuning>();
 
 		Tuning bestTuning = getBestTuning();
-		do
-		{
+		do {
 			bestSequence.add(bestTuning);
 			bestTuning = getNextTuning();
-		}while(bestTuning != null);			
-		return bestSequence;		
+		} while (bestTuning != null);
+		return bestSequence;
 	}
-	
+
 	public void applyTuning(Tuning tuning) {
 
 		{
 			groundUtility += tuning.getUtility();
 
 			try {
-				groundEvidence.changeFinding(new Finding(tuning.getVariable(),
-						tuning.getVariable().getStateIndex(tuning.getState())));
+				groundEvidence.changeFinding(
+						new Finding(tuning.getVariable(), tuning.getVariable().getStateIndex(tuning.getState())));
 			} catch (InvalidStateException | IncompatibleEvidenceException notGoingToHappen) {
 			}
 			tunableVariables.remove(tuning.getVariable());
 		}
 	}
-	
+
 	/**
 	 * @return the groundUtility
-	 * @throws IncompatibleEvidenceException 
+	 * @throws IncompatibleEvidenceException
 	 */
 	public double getGroundUtility() throws IncompatibleEvidenceException {
-	    if(groundUtility == Double.NEGATIVE_INFINITY)
-	    {
-	        init();
-	    }
+		if (groundUtility == Double.NEGATIVE_INFINITY) {
+			init();
+		}
 		return groundUtility;
-	}	
-	
-	private EvidenceCase getGroundEvidence(EvidenceCase currentEvidence,
-			List<Variable> tunableVariables, int neutralStateIndex) {
+	}
+
+	private EvidenceCase getGroundEvidence(EvidenceCase currentEvidence, List<Variable> tunableVariables,
+			int neutralStateIndex) {
 		EvidenceCase groundEvidence = new EvidenceCase();
 
 		// Calculate ground utility -
 		for (Finding finding : currentEvidence.getFindings()) {
 			try {
-				groundEvidence.addFinding(new Finding(finding.getVariable(),
-						finding.getStateIndex()));
+				groundEvidence.addFinding(new Finding(finding.getVariable(), finding.getStateIndex()));
 			} catch (InvalidStateException | IncompatibleEvidenceException e) {
 				// Can not happen
 				e.printStackTrace();
@@ -191,11 +173,9 @@ public class BestSequenceCalculator {
 		for (Variable tunableVariable : tunableVariables) {
 			try {
 				if (groundEvidence.contains(tunableVariable)) {
-					groundEvidence.changeFinding(new Finding(tunableVariable,
-							neutralStateIndex));
+					groundEvidence.changeFinding(new Finding(tunableVariable, neutralStateIndex));
 				} else {
-					groundEvidence.addFinding(new Finding(tunableVariable,
-							neutralStateIndex));
+					groundEvidence.addFinding(new Finding(tunableVariable, neutralStateIndex));
 				}
 			} catch (InvalidStateException | IncompatibleEvidenceException e) {
 				// Can not happen
@@ -204,9 +184,8 @@ public class BestSequenceCalculator {
 		}
 		return groundEvidence;
 	}
-	
-	private void init() throws IncompatibleEvidenceException
-	{
+
+	private void init() throws IncompatibleEvidenceException {
 		LikelihoodWeighting inferenceAlgorithm = getInferenceAlgorithm(probNet);
 		groundEvidence = getGroundEvidence(currentEvidence, tunableVariables, neutralStateIndex);
 		groundUtility = Double.NEGATIVE_INFINITY;
@@ -218,14 +197,14 @@ public class BestSequenceCalculator {
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-	}	
-	
-	private boolean hasRestriction(EvidenceCase evidence, Variable variable,  List<Link<Node>> links, int nodeStateIndex) {
+	}
+
+	private boolean hasRestriction(EvidenceCase evidence, Variable variable, List<Link<Node>> links,
+			int nodeStateIndex) {
 		State destState = variable.getStates()[nodeStateIndex];
 		for (Link<Node> link : links) {
 			Variable sourceVar = link.getNode1().getVariable();
-			if(evidence.contains(sourceVar))
-			{
+			if (evidence.contains(sourceVar)) {
 				if (link.areCompatible(sourceVar.getStates()[evidence.getState(sourceVar)], destState) == 0) {
 					return true;
 				}
@@ -233,43 +212,37 @@ public class BestSequenceCalculator {
 		}
 		return false;
 	}
-	
-	private class Propagation implements Callable<Tuning> 
-	{
-	    private EvidenceCase evidence; 
-	    private Variable variableToTest;
-	    private int stateIndex;
-	    private double groundUtility;
-	    
-	    public Propagation(Variable variableToTest, int stateIndex,  EvidenceCase groundEvidence, double groundUtility)
-	    {
-	        this.evidence = new EvidenceCase(groundEvidence);
-            try {
-                evidence.changeFinding(new Finding(variableToTest, stateIndex));
-            } catch (InvalidStateException | IncompatibleEvidenceException e) {
-                // Not going to happen
-            }
-            this.variableToTest = variableToTest;
-            this.stateIndex = stateIndex;
 
-	        this.groundUtility = groundUtility;
-	    }
+	private class Propagation implements Callable<Tuning> {
+		private EvidenceCase evidence;
+		private Variable variableToTest;
+		private int stateIndex;
+		private double groundUtility;
 
-        @Override
-        public Tuning call ()
-            throws Exception
-        {
-            double utility = Double.NEGATIVE_INFINITY;
-            
-            inferenceAlgorithm.setPostResolutionEvidence(evidence);
-            try {
-                utility = inferenceAlgorithm.getProbsAndUtilities()
-                        .get(utilityVariable).values[0];
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-            return new Tuning(utility - groundUtility, variableToTest, variableToTest.getStateName(stateIndex));
-        }
+		public Propagation(Variable variableToTest, int stateIndex, EvidenceCase groundEvidence, double groundUtility) {
+			this.evidence = new EvidenceCase(groundEvidence);
+			try {
+				evidence.changeFinding(new Finding(variableToTest, stateIndex));
+			} catch (InvalidStateException | IncompatibleEvidenceException e) {
+				// Not going to happen
+			}
+			this.variableToTest = variableToTest;
+			this.stateIndex = stateIndex;
+
+			this.groundUtility = groundUtility;
+		}
+
+		@Override public Tuning call() throws Exception {
+			double utility = Double.NEGATIVE_INFINITY;
+
+			inferenceAlgorithm.setPostResolutionEvidence(evidence);
+			try {
+				utility = inferenceAlgorithm.getProbsAndUtilities().get(utilityVariable).values[0];
+			} catch (Exception e) {
+				e.printStackTrace();
+			}
+			return new Tuning(utility - groundUtility, variableToTest, variableToTest.getStateName(stateIndex));
+		}
 	}
-	
+
 }

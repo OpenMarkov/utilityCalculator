@@ -5,57 +5,43 @@
  * WITHOUT WARRANTIES OF ANY KIND.
  */
 
-
 package org.openmarkov.utilityCalculator.action;
-
-import javax.swing.undo.CannotUndoException;
 
 import org.openmarkov.core.action.SimplePNEdit;
 import org.openmarkov.core.exception.DoEditException;
 import org.openmarkov.core.model.network.ProbNet;
 
+import javax.swing.undo.CannotUndoException;
+
 /**
- * 
  * @author Iñigo
- *
  */
-@SuppressWarnings("serial")
-public class UtilityPenaltyEdit extends SimplePNEdit
-{
-    private final String UTILITY_PENALTY = "unobservedUtilityPenalty"; 
-    private int oldUtilityPenalty;
-    private int newUtilityPenalty;
+@SuppressWarnings("serial") public class UtilityPenaltyEdit extends SimplePNEdit {
+	private final String UTILITY_PENALTY = "unobservedUtilityPenalty";
+	private int oldUtilityPenalty;
+	private int newUtilityPenalty;
 
-    public UtilityPenaltyEdit (ProbNet probNet, int utilityPenalty)
-    {
-        super (probNet);
-        
-        newUtilityPenalty = utilityPenalty;
-        oldUtilityPenalty = (probNet.additionalProperties.containsKey (UTILITY_PENALTY)) ? 
-                                         Integer.parseInt (probNet.additionalProperties.get (UTILITY_PENALTY))
-                                         : -1;                                                                                                         
-    }
+	public UtilityPenaltyEdit(ProbNet probNet, int utilityPenalty) {
+		super(probNet);
 
-    @Override
-    public void doEdit ()
-        throws DoEditException
-    {
-        probNet.additionalProperties.put (UTILITY_PENALTY, new Integer (newUtilityPenalty).toString ());
-    }
+		newUtilityPenalty = utilityPenalty;
+		oldUtilityPenalty = (probNet.additionalProperties.containsKey(UTILITY_PENALTY)) ?
+				Integer.parseInt(probNet.additionalProperties.get(UTILITY_PENALTY)) :
+				-1;
+	}
 
-    @Override
-    public void undo ()
-        throws CannotUndoException
-    {
-        super.undo ();
-        
-        if(oldUtilityPenalty != -1)
-        {
-            probNet.additionalProperties.remove (UTILITY_PENALTY);
-        }else{
-            probNet.additionalProperties.put (UTILITY_PENALTY, new Integer (oldUtilityPenalty).toString ());
-        }
-    }
-    
-    
+	@Override public void doEdit() throws DoEditException {
+		probNet.additionalProperties.put(UTILITY_PENALTY, new Integer(newUtilityPenalty).toString());
+	}
+
+	@Override public void undo() throws CannotUndoException {
+		super.undo();
+
+		if (oldUtilityPenalty != -1) {
+			probNet.additionalProperties.remove(UTILITY_PENALTY);
+		} else {
+			probNet.additionalProperties.put(UTILITY_PENALTY, new Integer(oldUtilityPenalty).toString());
+		}
+	}
+
 }
