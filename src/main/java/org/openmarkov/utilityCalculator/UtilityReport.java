@@ -15,6 +15,9 @@ import org.apache.poi.hssf.usermodel.HSSFRow;
 import org.apache.poi.hssf.usermodel.HSSFSheet;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.hssf.util.HSSFColor;
+import org.apache.poi.ss.usermodel.FillPatternType;
+import org.apache.poi.ss.usermodel.HorizontalAlignment;
+import org.apache.poi.ss.usermodel.IndexedColors;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.utilityCalculator.UtilityCalculator.TuningUtilities;
 
@@ -44,20 +47,20 @@ public class UtilityReport {
 
 		HSSFCellStyle headerStyle = wb.createCellStyle();
 		headerStyle.setFont(font);
-		headerStyle.setFillPattern(HSSFCellStyle.SOLID_FOREGROUND);
-		headerStyle.setFillForegroundColor(new HSSFColor.GREY_25_PERCENT().getIndex());
-		headerStyle.setAlignment(HSSFCellStyle.ALIGN_CENTER);
+		headerStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+		headerStyle.setFillForegroundColor(IndexedColors.GREY_25_PERCENT.getIndex());
+		headerStyle.setAlignment(HorizontalAlignment.CENTER);
 
 		// HEADER
-		HSSFCell variableHCell = headerRow.createCell(0, HSSFCell.CELL_TYPE_STRING);
+		HSSFCell variableHCell = headerRow.createCell(0);
 		variableHCell.setCellValue(new HSSFRichTextString("Variable"));
 		variableHCell.setCellStyle(headerStyle);
 
-		HSSFCell valueHCell = headerRow.createCell(1, HSSFCell.CELL_TYPE_STRING);
+		HSSFCell valueHCell = headerRow.createCell(1);
 		valueHCell.setCellValue(new HSSFRichTextString("State"));
 		valueHCell.setCellStyle(headerStyle);
 
-		HSSFCell utilityHCell = headerRow.createCell(2, HSSFCell.CELL_TYPE_STRING);
+		HSSFCell utilityHCell = headerRow.createCell(2);
 		utilityHCell.setCellValue(new HSSFRichTextString("Utility"));
 		utilityHCell.setCellStyle(headerStyle);
 
@@ -69,17 +72,17 @@ public class UtilityReport {
 			HSSFRow row = sheet.createRow(rowIndex);
 
 			// Variable
-			HSSFCell variableCell = row.createCell(0, HSSFCell.CELL_TYPE_STRING);
+			HSSFCell variableCell = row.createCell(0);
 			variableCell.setCellValue(new HSSFRichTextString(tuningUtility.getVariable().getName()));
 			variableCell.setCellStyle(rowStyle);
 
 			// State
-			HSSFCell valueCell = row.createCell(1, HSSFCell.CELL_TYPE_STRING);
+			HSSFCell valueCell = row.createCell(1);
 			valueCell.setCellValue(new HSSFRichTextString(tuningUtility.getState()));
 			valueCell.setCellStyle(rowStyle);
 
 			// Utility
-			HSSFCell cell = row.createCell(2, HSSFCell.CELL_TYPE_NUMERIC);
+			HSSFCell cell = row.createCell(2);
 			cell.setCellValue(tuningUtility.getUtility());
 			cell.setCellStyle(rowStyle);
 
@@ -114,23 +117,23 @@ public class UtilityReport {
 
 		HSSFCellStyle headerStyle = wb.createCellStyle();
 		headerStyle.setFont(font);
-		headerStyle.setFillPattern(HSSFCellStyle.SOLID_FOREGROUND);
-		headerStyle.setFillForegroundColor(new HSSFColor.GREY_25_PERCENT().getIndex());
-		headerStyle.setAlignment(HSSFCellStyle.ALIGN_CENTER);
+		headerStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+		headerStyle.setFillForegroundColor(IndexedColors.GREY_25_PERCENT.getIndex());
+		headerStyle.setAlignment(HorizontalAlignment.CENTER);
 
 		// HEADER
-		HSSFCell variableHCell = headerRow.createCell(0, HSSFCell.CELL_TYPE_STRING);
+		HSSFCell variableHCell = headerRow.createCell(0);
 		variableHCell.setCellValue(new HSSFRichTextString("Variable"));
 		variableHCell.setCellStyle(headerStyle);
 
-		HSSFCell valueHCell = headerRow.createCell(1, HSSFCell.CELL_TYPE_STRING);
+		HSSFCell valueHCell = headerRow.createCell(1);
 		valueHCell.setCellValue(new HSSFRichTextString("State"));
 		valueHCell.setCellStyle(headerStyle);
 
 		TuningUtilities sampleTuningUtilities = tuningUtilities.get(0);
 		int colIndex = 2;
 		for (Variable variable : sampleTuningUtilities.getUtilities().keySet()) {
-			HSSFCell utilityHCell = headerRow.createCell(colIndex, HSSFCell.CELL_TYPE_STRING);
+			HSSFCell utilityHCell = headerRow.createCell(colIndex);
 			utilityHCell.setCellValue(new HSSFRichTextString(variable.getName()));
 			utilityHCell.setCellStyle(headerStyle);
 			++colIndex;
@@ -144,19 +147,19 @@ public class UtilityReport {
 			HSSFRow row = sheet.createRow(rowIndex);
 
 			// Variable
-			HSSFCell variableCell = row.createCell(0, HSSFCell.CELL_TYPE_STRING);
+			HSSFCell variableCell = row.createCell(0);
 			variableCell.setCellValue(new HSSFRichTextString(tuningUtility.getVariable().getName()));
 			variableCell.setCellStyle(rowStyle);
 
 			// State
-			HSSFCell valueCell = row.createCell(1, HSSFCell.CELL_TYPE_STRING);
+			HSSFCell valueCell = row.createCell(1);
 			valueCell.setCellValue(new HSSFRichTextString(tuningUtility.getState()));
 			valueCell.setCellStyle(rowStyle);
 
 			colIndex = 2;
 			for (Variable variable : sampleTuningUtilities.getUtilities().keySet()) {
 				// Utility
-				HSSFCell cell = row.createCell(colIndex, HSSFCell.CELL_TYPE_NUMERIC);
+				HSSFCell cell = row.createCell(colIndex);
 				cell.setCellValue(tuningUtility.getUtilities().get(variable));
 				cell.setCellStyle(rowStyle);
 				++colIndex;
