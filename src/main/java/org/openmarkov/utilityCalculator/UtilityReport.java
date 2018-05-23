@@ -187,7 +187,7 @@ public class UtilityReport {
 
 	}
 
-	// xls instead of xslx
+	// xls instead of xlsx
 //	public void saveTuningList(String filename, List<Tuning> bestSequence) throws IOException {
 //		// create a workbook
 //		HSSFWorkbook wb = new HSSFWorkbook();
