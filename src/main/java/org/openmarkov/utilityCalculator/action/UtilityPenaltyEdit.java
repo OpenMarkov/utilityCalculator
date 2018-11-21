@@ -31,7 +31,7 @@ import javax.swing.undo.CannotUndoException;
 	}
 
 	@Override public void doEdit() throws DoEditException {
-		probNet.additionalProperties.put(UTILITY_PENALTY, new Integer(newUtilityPenalty).toString());
+		probNet.additionalProperties.put(UTILITY_PENALTY, Integer.toString(newUtilityPenalty));
 	}
 
 	@Override public void undo() throws CannotUndoException {
@@ -40,7 +40,7 @@ import javax.swing.undo.CannotUndoException;
 		if (oldUtilityPenalty != -1) {
 			probNet.additionalProperties.remove(UTILITY_PENALTY);
 		} else {
-			probNet.additionalProperties.put(UTILITY_PENALTY, new Integer(oldUtilityPenalty).toString());
+			probNet.additionalProperties.put(UTILITY_PENALTY, Integer.toString(oldUtilityPenalty));
 		}
 	}
 
